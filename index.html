@@ -119,10 +119,15 @@
      iOS(16+) 홈 화면 PWA: 상태바가 투명해 내용이 그 밑까지 깔리는데, 상태바 바로 밑에
      "스크롤되는 영역"이 있으면 iOS가 그 자리에 흐림(리퀴드 글래스)을 덮는다.
      #game 자체를 상태바 아래(top:env(safe-area-inset-top))에서 시작하는 고정 상자로 만들어,
-     내부의 모든 스크롤 영역(.scroll, .aside)이 상태바 밑이 아니라 거기서 "시작"하게 한다. */
-  #game{display:none;position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;bottom:0;}
+     내부의 모든 스크롤 영역(.scroll, .aside)이 상태바 밑이 아니라 거기서 "시작"하게 한다.
+     ※ height는 반드시 뷰포트 단위(calc(100dvh - ...))로 명시한다 — position:fixed 컨테이너를
+     거쳐 내려오는 height:100%(퍼센트)는 일부 iOS Safari에서 해석되지 않아 내부가 스크롤
+     불가능해지는 경우가 있었음(실기기 확인). */
+  #game{display:none;position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;
+    height:calc(100vh - env(safe-area-inset-top,0px));height:calc(100dvh - env(safe-area-inset-top,0px));}
   #game.live{display:grid;grid-template-columns:1fr 340px;}
-  .stage{display:flex;flex-direction:column;height:100%;min-width:0;
+  .stage{display:flex;flex-direction:column;min-width:0;
+    height:calc(100vh - env(safe-area-inset-top,0px));height:calc(100dvh - env(safe-area-inset-top,0px));
     background:linear-gradient(180deg,#1a1d25,#14161d);}
   .topbar{display:flex;flex-direction:column;gap:6px;padding:14px 26px;border-bottom:1px solid var(--line);
     background:rgba(13,14,19,.7);backdrop-filter:blur(4px);
@@ -253,7 +258,8 @@
 
   /* ===== Side panel ===== */
   .aside{background:linear-gradient(180deg,var(--panel),var(--bg2));border-left:1px solid var(--line);
-    display:flex;flex-direction:column;height:100%;overflow-y:auto}
+    display:flex;flex-direction:column;overflow-y:auto;
+    height:calc(100vh - env(safe-area-inset-top,0px));height:calc(100dvh - env(safe-area-inset-top,0px));}
   .aside::-webkit-scrollbar{width:8px}.aside::-webkit-scrollbar-thumb{background:#2a2d38;border-radius:8px}
   .sect{padding:20px 20px 20px;border-bottom:1px solid var(--line)}
   .sect h4{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--ink-dim);
@@ -797,7 +803,8 @@
   .aside-backdrop.open{display:block}
   @media(max-width:880px){
     #game.live{grid-template-columns:1fr}
-    .aside{position:fixed;right:0;top:env(safe-area-inset-top,0px);bottom:0;height:auto;width:min(330px,86vw);transform:translateX(100%);
+    .aside{position:fixed;right:0;top:env(safe-area-inset-top,0px);width:min(330px,86vw);transform:translateX(100%);
+      height:calc(100vh - env(safe-area-inset-top,0px));height:calc(100dvh - env(safe-area-inset-top,0px));
       transition:transform .3s ease;z-index:31;box-shadow:-12px 0 40px rgba(0,0,0,.5)}
     .aside.open{transform:translateX(0)}
     .aside-toggle{display:inline-block!important;color:var(--gold)!important;border-color:var(--gold)!important}
@@ -3141,7 +3148,7 @@ renderIcons();
   if(window.lucide) renderIcons(); else window.addEventListener('load', renderIcons);
 })();
 // 빌드 버전 표시 (폰 화면 하단에 노출 → 최신 반영 여부 즉시 확인용)
-var APP_VERSION='v108';
+var APP_VERSION='v109';
 try{ var _vt=document.getElementById('verTag'); if(_vt) _vt.textContent=APP_VERSION; }catch(e){}
 // PWA: 서비스 워커 등록 (앱처럼 설치·오프라인 플레이) + 새 버전 자동 갱신
 if('serviceWorker' in navigator){
