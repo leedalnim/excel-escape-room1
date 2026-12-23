@@ -363,7 +363,7 @@ export function buildWorld(scene) {
   { const r = plane(2.6, 1.9, M.rug, 3.7, 3.018, -5.6); r.rotation.x = -Math.PI / 2; r.castShadow = false; } windowUnit(3.2, 4.5, -4.08, 1.2, 1.3, Math.PI, true);
 
   /* 마지막 장면의 그림자 */
-  { const g = group(1.55, 3, -5.15, Math.PI / 2, scene); const k = new THREE.MeshStandardMaterial({ color: '#0b0a0c', roughness: .8 }), skin = new THREE.MeshStandardMaterial({ color: '#6f6660', roughness: .9 }), hair = new THREE.MeshStandardMaterial({ color: '#030303', roughness: .45 });
+  { const g = group(1.55, 3, -5.15, Math.PI / 2, scene); const k = new THREE.MeshStandardMaterial({ color: '#24222a', roughness: .8 }), skin = new THREE.MeshStandardMaterial({ color: '#6f6660', roughness: .9 }), hair = new THREE.MeshStandardMaterial({ color: '#0d0c10', roughness: .4 });
     const pr = [[.0, 0], [.3, 0], [.27, .3], [.2, .8], [.15, 1.02], [.18, 1.25], [.17, 1.36], [.06, 1.43], [0, 1.44]].map(a => new THREE.Vector2(...a)); const d = add(new THREE.Mesh(new THREE.LatheGeometry(pr, 26), k), 0, 0, 0, g); d.scale.z = .72;
     ball(.1, skin, 0, 1.55, 0, g).scale.set(.85, 1.15, .9); const hp = [[0, 1.73], [.05, 1.722], [.095, 1.69], [.125, 1.63], [.135, 1.55], [.138, 1.4], [.15, 1.2], [.14, 1.02], [.09, .93], [0, .92]].reverse().map(a => new THREE.Vector2(...a)), hg = new THREE.LatheGeometry(hp, 72), q = hg.attributes.position;
     for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), t = Math.atan2(z, x), k = 1 + Math.min(1, Math.max(0, (1.66 - y) * 3)) * (Math.sin(t * 17) * .05 + Math.sin(t * 29 + 1) * .035); q.setXYZ(i, x * k, y - (y < 1.1 ? Math.abs(Math.sin(t * 11)) * .07 : 0), z * k * .88); }
