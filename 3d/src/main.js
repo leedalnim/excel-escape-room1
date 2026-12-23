@@ -174,8 +174,7 @@ let blackout = false, flash = 0;
 async function ending() {
   P.busy = true; P.path = null; $('hud').hidden = true; await wait(500); blackout = true; sfx.off(); A.hum(0); A.rainStop(); await wait(1700);
   const g = W.dyn.ghost; g.visible = true; const dx = g.position.x - cam.position.x, dz = g.position.z - cam.position.z; P.turn = { yaw: Math.atan2(-dx, -dz), pitch: -.04, slow: 1 }; await wait(1900);
-  flash = 1.3; sfx.thunder(1); sfx.sting(); await wait(1000); const n = V(cam.position.x, 3, cam.position.z).lerp(g.position, .42); n.y = 3; g.position.copy(n); g.rotation.y = Math.atan2(cam.position.x - n.x, cam.position.z - n.z); await wait(500);
-  flash = 1.8; sfx.thunder(1); await wait(950); fade(1); await wait(1500); 
+  flash = 1.6; sfx.thunder(.6); sfx.sting(); await wait(1900); fade(1); await wait(1500); 
   setMeta({ act: 2 }); g.visible = false; $('fade').style.zIndex = 5; $('sheet').dataset.lock = '1'; act2.reset(); save();
   sheet('', el('h2', { textContent: '액트 1 클리어', style: 'font-size:28px' }), el('p', { textContent: '이야기는 바로 이 서재에서 이어집니다.' }), row(btn('액트 2 시작', () => { delete $('sheet').dataset.lock; closeSheet(); act2.start(); })), el('small', { textContent: '여기까지 저장했어요. 나중에 이어서 해도 됩니다.' }));
 }
@@ -229,7 +228,7 @@ function lights(dt, now) {
   for (const p of pool) { if (p.id && want.includes(p.id)) p.k = Math.min(1, p.k + dt * 3); const f = p.id === 'base' ? .85 + .15 * Math.sin(now * 31) * Math.sin(now * 7) : 1; p.l.intensity = p.id ? W.lamps[p.id].power * Math.max(0, p.k) * f : 0; }
   for (const id in W.lamps) for (const m of W.lamps[id].bulbs) m.emissiveIntensity += ((burning(id) ? 2.6 : 0) - m.emissiveIntensity) * Math.min(1, dt * 5);
   const lit = r !== 'out' && burning(r), out = r === 'out'; flash = Math.max(0, flash - dt * (blackout ? 1.1 : 1.9)); const fl = flash > 0 ? flash * (blackout ? .8 + .2 * Math.sin(now * 47) : .55 + .45 * Math.sin(now * 47)) : 0;
-  const t = (o, v, s = 3) => { o.intensity += (v - o.intensity) * Math.min(1, dt * s); }; t(hemi, out ? .75 : blackout ? .3 : lit ? .7 : .5); hemi.intensity = Math.max(hemi.intensity, fl * (out ? 1.6 : blackout ? 3.2 : .5)); if (!fl && hemi.intensity > .7) hemi.intensity = .5;
+  const t = (o, v, s = 3) => { o.intensity += (v - o.intensity) * Math.min(1, dt * s); }; t(hemi, out ? .75 : blackout ? .3 : lit ? .7 : .75); hemi.intensity = Math.max(hemi.intensity, fl * (out ? 1.6 : blackout ? 3.2 : .5)); if (!fl && hemi.intensity > .7) hemi.intensity = .5;
   t(torch, blackout || lit ? 0 : P.focus ? 34 * (focusPose().p.distanceTo(F.L) / 3.4) ** 1.6 : 34, P.focus ? 9 : 3); dir.intensity = out ? .32 + fl * 4 : blackout ? fl * 7 : 0; W.M.glass.emissiveIntensity = .13 + fl * 2.2; scene.environmentIntensity = out ? .1 : lit ? .2 : .04;
   renderer.toneMappingExposure = blackout ? 2.3 : lit || out ? 1.15 : 1.45;
   scene.fog.color.setHex(0x0a0d14).lerp(new THREE.Color(0x5b6a86), Math.min(1, fl) * (out ? .8 : 0)); scene.background.copy(scene.fog.color); scene.fog.far = out ? 34 : 30;

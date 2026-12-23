@@ -43,7 +43,7 @@ export function makeAct2(X) {
   const lookAt = (x, y, z) => { const c = cam.position; P.turn = { yaw: Math.atan2(c.x - x, c.z - z), pitch: Math.atan2(y - c.y, Math.hypot(x - c.x, z - c.z)) }; };
   async function grab(x, z) {
     const y = S().p.l === 3 ? 0 : 3, c = S().p; P.path = null; ghost.position.set(x, y, z); ghost.visible = true; face(c.x, c.z); lookAt(x, y + 1.45, z); await wait(550); sfx.sting();
-    const d = Math.hypot(x - c.x, z - c.z), k = Math.max(0, 1 - .62 / d); await glide(x + (c.x - x) * k, y, z + (c.z - z) * k, 420); cloth.visible = true; cloth.userData.t = 0; await wait(420); sfx.heart(); fade(1); await wait(1100);
+const d = Math.hypot(x - c.x, z - c.z), k = Math.max(0, 1 - 1.15 / d); await glide(x + (c.x - x) * k, y, z + (c.z - z) * k, 1000); await wait(250); cloth.visible = true; cloth.userData.t = 0; await wait(500); fade(1); await wait(900);
   }
   async function ending(n, after) {
     const list = [...new Set([...ends(), n])].sort(); X.setMeta({ ends: list }); fade(1); $('fade').style.zIndex = 5; lock(1); const [t, d] = ENDS[n], win = n === 6;
@@ -147,8 +147,8 @@ export function makeAct2(X) {
   /* ── 매 프레임 ── */
   function tick(dt, now, rd) {
     const s = S();
-    if (gliding) { const g = gliding; g.t = Math.min(1, g.t + rd / g.d); const e = g.t * g.t * (3 - 2 * g.t); ghost.position.lerpVectors(g.a, g.b, e); ghost.position.y = g.b.y + Math.abs(Math.sin(e * 9)) * .012; markShadows(); if (g.t === 1) { gliding = null; g.ok(); } }
-    if (cloth.visible) { cloth.userData.t = Math.min(1, cloth.userData.t + rd * 3); const e = 1 - (1 - cloth.userData.t) ** 3; cloth.quaternion.copy(cam.quaternion); cloth.position.set(0, -.42 + e * .4, -.26).applyQuaternion(cam.quaternion).add(cam.position); }
+    if (gliding) { const g = gliding; g.t = Math.min(1, g.t + rd / g.d); const e = g.t * g.t * (3 - 2 * g.t); ghost.position.lerpVectors(g.a, g.b, e); const D = g.a.distanceTo(g.b); ghost.position.y = g.b.y; ghost.userData.pose(e * D * 4.6, Math.min(1, g.t * 6, (1 - g.t) * 6)); markShadows(); if (g.t === 1) { gliding = null; g.ok(); } }
+    if (cloth.visible) { cloth.userData.t = Math.min(1, cloth.userData.t + rd * 2); const e = 1 - (1 - cloth.userData.t) ** 3; cloth.quaternion.copy(cam.quaternion); cloth.position.set(0, -.42 + e * .4, -.26).applyQuaternion(cam.quaternion).add(cam.position); }
     const t = s.f.drawer ? 1 : 0; if (slide !== t) { slide = Math.min(1, slide + dt * 1.6); W.dyn.drawer.position.z = -10.8 + .25 * slide; markShadows(); }
     if (s.ring) { W.dyn.phone.rotation.z = Math.sin(now * 70) * .02 * (ring % 3 < 1.9 ? 1 : 0); } else W.dyn.phone.rotation.z = 0;
     if (P.busy || reading() || s.over) return; beat -= dt;

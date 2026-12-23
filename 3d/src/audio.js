@@ -33,8 +33,8 @@ export const sfx = {
   thunder: (n = 1) => { burst(3.4, 'lowpass', 520, .6, 1.1 * n, 50, .25); burst(.5, 'lowpass', 1400, .6, .5 * n, 200, .2); },
   far: v => { burst(.12, 'lowpass', 260, 1, .5 * v); tone(62, .13, .32 * v); }, metal: () => { burst(.16, 'bandpass', 1900, 5, .5); burst(.3, 'bandpass', 720, 4, .4, 300, .22); },
   ring: () => { for (let k = 0; k < 2; k++) for (let i = 0; i < 14; i++) { tone(i % 2 ? 1180 : 1480, .06, .085, 'triangle', k * 1.05 + i * .045); } }, gas: () => burst(5, 'highpass', 3000, .7, .3, 1800), wind: () => burst(5, 'bandpass', 480, .8, .5, 260), fall: () => { burst(1.1, 'bandpass', 500, .8, .6, 1600); burst(.4, 'lowpass', 300, 1, 1.2, 60, 1.1); },
-  heart: () => { tone(52, .16, .4); tone(46, .2, .34, 'sine', .22); },
-  sting: () => { [98, 104, 147, 155, 233].forEach(f => tone(f, 3.4, .13, 'sawtooth')); burst(1, 'highpass', 2200, 1, .16); },
+  heart: () => tone(98, .22, .1),
+  sting: () => { [147, 175, 220].forEach((f, i) => tone(f, 1.8, .07, 'triangle', i * .09)); },
 };
 /* 7음절 × 7줄 가사에 맞춘 짧은 단조 선율 */
 export function song(on) {

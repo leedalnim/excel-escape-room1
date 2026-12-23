@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as T from './tex.js';
+import { makeMelsa } from './melsa.js';
 
 const { rnd } = T;
 export const TV = ['■□■□□□□□□□□□■□■', '■□■■■□□■■■■□■□■', '■□■□□□□□□□□□■□■', '■□■□■■■■□■■□■□■', '■□■□□□□□□□□□■□■'];
@@ -454,13 +455,7 @@ export function buildWorld(scene) {
   { const c = add(new THREE.Mesh(new THREE.PlaneGeometry(.62, .5, 24, 16), new THREE.MeshBasicMaterial({ map: clothTex, side: 2, fog: false, toneMapped: false })), 0, 0, 0, scene), p = c.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 22 + p.getY(i) * 9) * .012); c.castShadow = c.receiveShadow = false; c.visible = false; dyn.cloth = c; }
 
   /* 마지막 장면의 그림자 */
-  { const g = group(1.55, 3, -5.15, Math.PI / 2, scene); const k = new THREE.MeshStandardMaterial({ color: '#24222a', roughness: .8 }), skin = new THREE.MeshStandardMaterial({ color: '#6f6660', roughness: .9 }), hair = new THREE.MeshStandardMaterial({ color: '#0d0c10', roughness: .4 });
-    const pr = [[.0, 0], [.3, 0], [.27, .3], [.2, .8], [.15, 1.02], [.172, 1.2], [.176, 1.29], [.16, 1.345], [.11, 1.385], [.055, 1.41], [.045, 1.47], [0, 1.48]].map(a => new THREE.Vector2(...a)); const d = add(new THREE.Mesh(new THREE.LatheGeometry(pr, 26), k), 0, 0, 0, g); d.scale.z = .68;
-    ball(.1, skin, 0, 1.55, 0, g).scale.set(.85, 1.15, .9); const hp = [[0, 1.735], [.045, 1.728], [.09, 1.7], [.122, 1.645], [.134, 1.57], [.136, 1.48], [.134, 1.4], [.138, 1.32], [.142, 1.2], [.138, 1.08], [.126, .96]].reverse().map(a => new THREE.Vector2(...a)), hg = new THREE.LatheGeometry(hp, 96), q = hg.attributes.position;
-    for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), t = Math.atan2(z, x), low = Math.min(1, Math.max(0, (1.54 - y) / .16)), k = 1 + Math.min(1, Math.max(0, (1.62 - y) * 3)) * (Math.sin(t * 17) * .028 + Math.sin(t * 29 + 1) * .02); q.setXYZ(i, x * k, y - (y < 1.1 ? Math.abs(Math.sin(t * 9)) * .05 : 0), z * k * (.9 + low * .34)); }
-    hg.computeVertexNormals(); hair.side = 2; add(new THREE.Mesh(hg, hair), 0, 0, 0, g);
-    for (const s of [-1, 1]) { const m = add(new THREE.Mesh(new THREE.CapsuleGeometry(.043, .5, 6, 14), k), s * .182, 1.03, .015, g); m.rotation.z = s * .1; ball(.033, skin, s * .213, .725, .02, g); }
-    g.visible = false; dyn.ghost = g; }
+{ const g = group(1.55, 3, -5.15, Math.PI / 2, scene), m = makeMelsa(); g.add(m.mesh); g.userData.pose = m.pose; g.visible = false; dyn.ghost = g; }
 
   /* ── 정적 메시 병합 ── */
   for (const root of [G.out, G.in, G.sec]) {
