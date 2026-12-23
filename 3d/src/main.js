@@ -89,7 +89,7 @@ function showItem(id) {
   sheet('', el('img', { src: thumbs[ITEMS[id][2] || id], alt: '' }), el('h2', { textContent: name }), el('p', { textContent: desc }), row(...b));
 }
 $('hint').onclick = () => { const [g, h, a] = guide(), ans = el('div', { className: 'answer', textContent: a, hidden: true }), b = btn('정답 보기', () => { ans.hidden = false; b.remove(); }, true); sheet('', el('h2', { textContent: g }), el('p', { textContent: h }), ans, row(btn('닫기', closeSheet), b)); };
-$('snd').onclick = () => { A.mute(!A.muted); $('snd').textContent = A.muted ? '소리 켬' : '소리 끔'; };
+$('snd').onclick = () => { A.mute(!A.muted); const b = $('snd'); b.classList.toggle('muted', A.muted); b.title = A.muted ? '소리 켜기' : '소리 끄기'; b.setAttribute('aria-label', b.title); };
 const fade = v => { $('fade').style.opacity = v; }, wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* ── 포커스(확대) ── */
