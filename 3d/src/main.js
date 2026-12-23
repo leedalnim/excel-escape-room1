@@ -88,7 +88,15 @@ function showItem(id) {
   if (id === 'postit') return act2.calc();
   sheet('', el('img', { src: thumbs[ITEMS[id][2] || id], alt: '' }), el('h2', { textContent: name }), el('p', { textContent: desc }), row(...b));
 }
-$('hint').onclick = () => { const [g, h, a] = guide(), ans = el('div', { className: 'answer', textContent: a, hidden: true }), b = btn('정답 보기', () => { ans.hidden = false; b.remove(); }, true); sheet('', el('h2', { textContent: g }), el('p', { textContent: h }), ans, row(btn('닫기', closeSheet), b)); };
+$('hint').onclick = () => { const [g, h, a] = guide(), ans = el('div', { className: 'answer', textContent: a, hidden: true }), b = btn('정답 보기', () => { ans.hidden = false; b.remove(); }, true); sheet('', el('h2', { textContent: g }), el('p', { textContent: h }), ans, row(btn('닫기', closeSheet), b), P.busy ? '' : el('div', { className: 'stuck' }, el('span', { textContent: '화면이 이상하거나 움직일 수 없나요?' }), btn('제자리로', home, true))); };
+/* 막혔을 때: 지금 있는 방의 안전한 자리로. 진행과 물건은 그대로 */
+const HOME = { out: [9, .2, 6.6, .12], hall: [1, 0, -2, 0], living: [1, -2.6, -2.4, 1.57], kitchen: [1, -2.6, -6, 1.2], bed: [1, 2.4, -3, -1.57], base: [0, 0, -12.4, 0], up: [2, .7, -6.4, 0], small: [2, 2.4, -9.2, -1.57], study: [2, 2.4, -5.4, -1.57], bath: [3, 11.5, -15.5, -1.57], secret: [3, 14.4, -15.4, -1.57] };
+function home() {
+  let r = isFinite(S.p.x) && isFinite(S.p.z) && S.p.x !== null && S.p.z !== null ? roomOf() : { 9: 'out', 1: 'hall', 0: 'base', 3: 'bath', 2: S.act === 1 ? 'up' : S.ph === 1 || S.ph === 2 ? 'small' : 'study' }[S.p.l]; if (S.p.l === 1 && (r === 'up' || r === 'base')) r = 'hall'; let h = HOME[r]; if (!canWalk(h[0], h[1], h[2])) h = S.act === 2 ? HOME.study : HOME.hall;
+  closeSheet(); unfocus(); P.path = P.then = P.turn = null; P.bob = 0; ptr = null; F.k = 0; for (const k in keys) keys[k] = 0;
+  S.p = { l: h[0], x: h[1], z: h[2] }; S.yaw = h[3]; S.pitch = 0; P.y = floorY(...h) + EYE; cam.position.set(h[1], P.y, h[2]);
+  W.G.in.visible = h[0] !== 9 && h[0] !== 3; W.G.out.visible = h[0] === 9; W.G.sec.visible = h[0] === 3; markShadows(); refresh(); save(); say('제자리로 돌아왔다.');
+}
 $('snd').onclick = () => { A.mute(!A.muted); const b = $('snd'); b.classList.toggle('muted', A.muted); b.title = A.muted ? '소리 켜기' : '소리 끄기'; b.setAttribute('aria-label', b.title); };
 const fade = v => { $('fade').style.opacity = v; }, wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -307,6 +315,6 @@ async function boot() {
   act2 = makeAct2({ V, P, W, cam, F, A, sfx, $, el, btn, row, say, sheet, closeSheet, give, drop, has, got, save, refresh, wait, fade, focus, openDoor, hide, markShadows, showItem, setMeta, meta, world, roomOf, glyphSVG, rain, unfocus,
     get S() { return S; }, set S(v) { S = v; }, set flash(v) { flash = v; }, set blackout(v) { blackout = v; }, set nextBolt(v) { nextBolt = v; } });
   const sv = load(), m = $('menu'); $('load').textContent = '한 통의 편지. 낡은 집. 켜지지 않는 불.'; m.append(...(sv?.f?.front || sv?.act === 2 ? [btn('이어하기', () => begin(sv)), btn('처음부터', () => begin(), true)] : [btn('시작하기', () => begin())]), btn('액트 2부터', () => { act2.reset(); begin(S); }, true)); m.hidden = false;
-  if (location.hash === '#dev') window.dev = { get S() { return S; }, P, W, cam, toScreen, renderer, V, pads, walk, act2, canWalk, floorY, ray };
+  if (location.hash === '#dev') window.dev = { get S() { return S; }, P, W, cam, toScreen, renderer, V, pads, walk, act2, canWalk, floorY, ray, HOME, roomOf };
 }
 boot();
