@@ -120,9 +120,8 @@
      "스크롤되는 영역"이 있으면 iOS가 그 자리에 흐림(리퀴드 글래스)을 덮는다.
      #game 자체를 상태바 아래(top:env(safe-area-inset-top))에서 시작하는 고정 상자로 만들어,
      내부의 모든 스크롤 영역(.scroll, .aside)이 상태바 밑이 아니라 거기서 "시작"하게 한다.
-     ※ height는 반드시 뷰포트 단위(calc(100dvh - ...))로 명시한다 — position:fixed 컨테이너를
-     거쳐 내려오는 height:100%(퍼센트)는 일부 iOS Safari에서 해석되지 않아 내부가 스크롤
-     불가능해지는 경우가 있었음(실기기 확인). */
+     ※ height는 뷰포트 단위(calc(100dvh - ...))로 명시한다 — #game은 행 높이가 auto인 grid라서
+     .stage{height:100%}로 두면 행이 내용 높이만큼 늘어나 내부가 스크롤되지 않는다. */
   #game{display:none;position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;
     height:calc(100vh - env(safe-area-inset-top,0px));height:calc(100dvh - env(safe-area-inset-top,0px));}
   #game.live{display:grid;grid-template-columns:1fr 340px;}

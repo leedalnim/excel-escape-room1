@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>비밀 3D</title>
+<meta name="claude:search" content="비 오는 밤 낡은 집을 1인칭으로 걸어 다니며 퍼즐을 푸는 3D 방탈출 게임. 자물쇠, 퓨즈, 도어락, 키패드를 풀고 숨은 물건을 찾는다. First-person 3D escape room, horror mystery.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07080b">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#ece4d2;--dim:#a79f8e;--gold:#d2a95a;--panel:rgba(13,13,16,.82);--line:rgba(210,169,90,.28);--serif:'Nanum Myeongjo','AppleMyungjo','Noto Serif KR',serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{position:fixed;inset:0;overflow:hidden;background:#07080b;color:var(--ink);font-family:var(--serif);-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(115% 90% at 50% 48%,transparent 52%,rgba(0,0,0,.62))}
+#fade{position:absolute;inset:0;background:#000;pointer-events:none;transition:opacity .7s;z-index:30}
+.top{position:absolute;top:calc(12px + env(safe-area-inset-top));left:16px;right:12px;display:flex;align-items:flex-start;gap:12px;pointer-events:none}
+#goal{flex:1;font-size:15px;font-weight:700;line-height:1.5;padding-top:9px;text-shadow:0 1px 6px #000,0 0 2px #000}
+.top button{pointer-events:auto;min-width:44px;height:44px;padding:0 14px;border-radius:22px;background:var(--panel);border:1px solid var(--line);font-size:14px;font-weight:700;white-space:nowrap}
+#label{position:absolute;transform:translate(-50%,-160%);padding:5px 12px;border-radius:14px;background:var(--panel);font-size:13px;font-weight:700;pointer-events:none;white-space:nowrap}
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:0 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none}
+#say{max-width:560px;padding:12px 20px;border-radius:12px;background:var(--panel);font-size:16px;line-height:1.65;text-align:center;white-space:pre-line;word-break:keep-all;transition:opacity .3s}
+#bag{display:flex;gap:8px;max-width:100%;overflow-x:auto;pointer-events:auto;scrollbar-width:none;padding:2px}
+#bag button{flex:none;width:58px;height:58px;border-radius:12px;background:var(--panel);border:1px solid var(--line);padding:3px}
+#bag img{width:100%;height:100%;display:block;pointer-events:none}
+#bag .new{animation:pop .7s}@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.2)}}
+#bar{display:flex;gap:8px;pointer-events:auto}
+.btn{min-height:46px;padding:0 22px;border-radius:23px;background:var(--gold);color:#17120a;font-weight:800;font-size:15px}
+.btn.alt{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.sheet{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,4,6,.72)}
+.card{width:min(440px,100%);max-height:86vh;max-height:86dvh;overflow:auto;padding:26px 24px 22px;border-radius:14px;background:#17171b;border:1px solid var(--line);text-align:center}
+.card h2{font-size:21px;font-weight:800;margin-bottom:12px;text-wrap:balance;word-break:keep-all}
+.card p{font-size:16px;line-height:1.8;white-space:pre-line;word-break:keep-all}
+.card img{width:190px;height:190px;display:block;margin:-6px auto 4px}
+.card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.card.paper{background:#e3d5ac linear-gradient(180deg,rgba(255,255,255,.18),rgba(120,80,30,.16));color:#2a1d10;border:0;border-radius:3px;box-shadow:0 20px 60px #000;padding:36px 28px 26px}
+.card.paper .btn.alt{background:#2a1d10;color:#f0e4c4;border:0}
+.card.paper .left{text-align:left;display:inline-block;font-size:15px}
+.card svg{display:block;margin:0 auto 18px;width:230px;max-width:90%}
+.lyric{font-size:23px;letter-spacing:.28em;line-height:1.55;padding-left:.28em;font-weight:700}
+.answer{margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:10px}
+#title{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 24px calc(48px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(180deg,rgba(5,6,9,.25),rgba(5,6,9,.1) 40%,rgba(5,6,9,.92) 78%)}
+#title h1{font-size:clamp(64px,19vw,128px);font-weight:800;letter-spacing:.12em;padding-left:.12em;line-height:1.1;text-shadow:0 4px 40px #000}
+#title .sub{color:var(--ink);font-size:16px;line-height:1.8;margin:10px 0 24px;word-break:keep-all}
+#title .row{display:flex;flex-direction:column;gap:10px;width:min(280px,100%)}
+#title small,.card small{display:block;margin-top:20px;color:var(--dim);font-size:12px;line-height:1.7}
+@media(min-width:800px){#goal{font-size:17px}#bag button{width:66px;height:66px}}
+@media(prefers-reduced-motion:reduce){#bag .new{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div class="vig"></div>
+<div id="hud" hidden>
+  <div class="top"><div id="goal" aria-live="polite"></div><button id="hint">힌트</button><button id="snd">소리 끔</button></div>
+  <div id="label" hidden></div>
+  <div class="bottom"><div id="say" style="opacity:0" aria-live="polite"></div><div id="bar"></div><div id="bag"></div></div>
+</div>
+<div id="sheet" class="sheet" hidden></div>
+<div id="title"><h1>비밀</h1><div class="sub" id="load">집을 짓는 중…</div><div class="row" id="menu" hidden></div><small>원작 ⓒ Nandy · 액트 1 3D판</small></div>
+<div id="fade" style="opacity:0"></div>
+<script>/*BUNDLE*/</script>
+</body>
+</html>
