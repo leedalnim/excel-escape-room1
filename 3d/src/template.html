@@ -43,6 +43,16 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
 .card svg{display:block;margin:0 auto 18px;width:230px;max-width:90%}
 .lyric{font-size:23px;letter-spacing:.28em;line-height:1.55;padding-left:.28em;font-weight:700}
 .answer{margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:10px}
+#slit{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s;background:linear-gradient(90deg,#000 34%,rgba(0,0,0,.2) 38%,transparent 42%,transparent 58%,rgba(0,0,0,.2) 62%,#000 66%)}
+#haze{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 4s;background:radial-gradient(circle,rgba(196,190,120,.35),rgba(120,130,70,.85))}
+.card .col{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.card input{width:100%;height:50px;margin:16px 0 4px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#0e0e11;color:var(--ink);font:700 19px var(--serif);text-align:center;-webkit-user-select:text;user-select:text}
+.card.paper input{background:rgba(255,255,255,.5);color:#2a1d10;border-color:rgba(42,29,16,.4)}
+.card p.left{text-align:left;font-size:15px}.err{min-height:24px;font-size:14px;color:#ff9d86;margin-top:6px}.card.paper .err{color:#a3200f}
+.ends{list-style:none;padding:0;text-align:left}.ends li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.ends div{flex:1;word-break:keep-all;font-size:15px;line-height:1.5}.ends small{margin:0;font-size:13px}.ends .btn{padding:0 16px;min-height:44px;font-size:14px;flex:none}
+.cal{margin:14px auto 0;border-collapse:collapse;font-size:15px}.cal td,.cal th{width:36px;height:29px;text-align:center}
+.calc{position:relative;width:216px;margin:14px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.calc button{height:54px;border-radius:9px;background:#33363d;font:700 21px sans-serif}.calc button.on{background:var(--gold);color:#17120a}.calc button:last-of-type{grid-column:2}
+.calc svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;max-width:none;margin:0}.mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em}
 #title{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 24px calc(48px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(180deg,rgba(5,6,9,.25),rgba(5,6,9,.1) 40%,rgba(5,6,9,.92) 78%)}
 #title h1{font-size:clamp(64px,19vw,128px);font-weight:800;letter-spacing:.12em;padding-left:.12em;line-height:1.1;text-shadow:0 4px 40px #000}
 #title .sub{color:var(--ink);font-size:16px;line-height:1.8;margin:10px 0 24px;word-break:keep-all}
@@ -53,14 +63,14 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;disp
 </style>
 </head>
 <body>
-<canvas id="c"></canvas><div class="vig"></div>
+<canvas id="c"></canvas><div class="vig"></div><div id="slit"></div><div id="haze"></div>
 <div id="hud" hidden>
   <div class="top"><div id="goal" aria-live="polite"></div><button id="hint">힌트</button><button id="snd">소리 끔</button></div>
   <div id="label" hidden></div>
   <div class="bottom"><div id="say" style="opacity:0" aria-live="polite"></div><div id="bar"></div><div id="bag"></div></div>
 </div>
 <div id="sheet" class="sheet" hidden></div>
-<div id="title"><h1>비밀</h1><div class="sub" id="load">집을 짓는 중…</div><div class="row" id="menu" hidden></div><small>원작 ⓒ Nandy · 액트 1 3D판</small></div>
+<div id="title"><h1>비밀</h1><div class="sub" id="load">집을 짓는 중…</div><div class="row" id="menu" hidden></div><small>원작 ⓒ Nandy · 3D판 · 액트 1–2</small></div>
 <div id="fade" style="opacity:0"></div>
 <script>/*BUNDLE*/</script>
 </body>
