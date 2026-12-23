@@ -25,7 +25,7 @@ const C = .2, PAD = .2;
 const canWalk = (l, x, z) => !(S.act === 2 && l < 2) && AREAS[l].some(a => x >= a[0] && x <= a[1] && z >= a[2] && z <= a[3] && (!a[4] || S.f[a[4]])) && !W.colliders[l].some(o => x > o[0] - PAD && x < o[1] + PAD && z > o[2] - PAD && z < o[3] + PAD);
 function floorY(l, x, z) {
   if (l === 2) return 3; if (l === 3) return 0; if (l === 0) return -3; if (l === 9) return z < 1.3 && Math.abs(x) < 1.5 ? .16 : .02;
-  if (x < 0 && z < -6) return Math.min(3, (-6 - z) * .75); if (x > 0 && z < -7.4) return Math.max(-3, 7.4 + z); return 0;
+  if (x < 0 && x > -1.4 && z < -6) return Math.min(3, (-6 - z) * .75); if (x > 0 && z < -7.4) return Math.max(-3, 7.4 + z); return 0;
 }
 const linked = l => l === 1 ? [0, 2] : l === 0 || l === 2 ? [1] : [];
 function findPath(from, to) {
@@ -307,6 +307,6 @@ async function boot() {
   act2 = makeAct2({ V, P, W, cam, F, A, sfx, $, el, btn, row, say, sheet, closeSheet, give, drop, has, got, save, refresh, wait, fade, focus, openDoor, hide, markShadows, showItem, setMeta, meta, world, roomOf, glyphSVG, rain, unfocus,
     get S() { return S; }, set S(v) { S = v; }, set flash(v) { flash = v; }, set blackout(v) { blackout = v; }, set nextBolt(v) { nextBolt = v; } });
   const sv = load(), m = $('menu'); $('load').textContent = '한 통의 편지. 낡은 집. 켜지지 않는 불.'; m.append(...(sv?.f?.front || sv?.act === 2 ? [btn('이어하기', () => begin(sv)), btn('처음부터', () => begin(), true)] : [btn('시작하기', () => begin())]), btn('액트 2부터', () => { act2.reset(); begin(S); }, true)); m.hidden = false;
-  if (location.hash === '#dev') window.dev = { get S() { return S; }, P, W, cam, toScreen, renderer, V, pads, walk, act2 };
+  if (location.hash === '#dev') window.dev = { get S() { return S; }, P, W, cam, toScreen, renderer, V, pads, walk, act2, canWalk, floorY, ray };
 }
 boot();
