@@ -59,7 +59,7 @@ const d = Math.hypot(x - c.x, z - c.z), k = Math.max(0, 1 - 1.15 / d); await gli
   function album() {
     const e = ends(), all = e.length === 6; S().over = 1; save(); fade(1); $('hud').hidden = true; $('fade').style.zIndex = 5; lock(1);
     sheet('', h2(all ? '모든 결말을 보았다' : '결말 목록'), p(all ? '모든 죽음에는 의미가 있다.\n이제 형사에게 제보할 수 있다.' : '여섯 결말을 모두 보면 진짜 결말이 열려요.\n모든 죽음에는 의미가 있습니다.'),
-      ...(all ? [row(btn('형사에게 제보하기', () => report(0)))] : []),
+      ...(all ? [row(btn('형사에게 제보하기', () => report(0)), ...(X.meta().act >= 3 ? [btn('액트 3 시작', () => { lock(0); closeSheet(); $('fade').style.zIndex = ''; X.toAct3(); }, true)] : []))] : []),
       el('ul', { className: 'ends', style: 'margin-top:20px' }, ...[1, 2, 3, 4, 5, 6].map(n => el('li', {}, el('div', {}, e.includes(n) ? `${n}. ${ENDS[n][0]}` : `${n}. ???`, el('small', { textContent: ENDS[n][2] })), btn(e.includes(n) ? '다시' : '보러 가기', () => play(n), e.includes(n))))),
       row(btn('처음 화면', () => location.reload(), true)));
   }
@@ -77,7 +77,7 @@ const d = Math.hypot(x - c.x, z - c.z), k = Math.max(0, 1 - 1.15 / d); await gli
     await read('', p('"그 외에는 잘 기억나진 않지만, 최근 아가페 리사의 이름으로 베릴륨을 주문했던 사람을 찾으면 멜사 도지를 잡을 수 있을 것입니다."\n\n- 협조 감사합니다. 아가사 페리에 대하여 아는 것이 있으신가요?', { className: 'left' }));
     await read('', p('"애석하게도 그 사람이 누군지 모릅니다.\n아직 저에게 얼굴을 밝히지 않았으니까요. 더.. 조사해봐야겠죠."', { className: 'left' })); sfx.ring();
     await read('', p('Rrrrr… Rrrrr..\n\n- 네, 시애틀 경찰서 맥 브레튼 형사입니다. 아가사 페리가 어디 있는지 알고 계신다구요? 현장으로 지금 바로 가겠습니다!\n\n벨킨씨, 함께 가보시겠습니까?\n\n"..네. 함께하겠습니다."', { className: 'left' }));
-    X.setMeta({ act: 3 }); lock(1); sheet('', el('h2', { textContent: 'To be continued…', style: 'font-size:28px' }), p('액트 2 클리어\n액트 3은 아직 만드는 중이에요.'), row(btn('결말 목록', album), btn('처음 화면', () => location.reload(), true)), el('small', { textContent: '원작 ⓒ Nandy' }));
+    X.setMeta({ act: 3 }); lock(1); sheet('', el('h2', { textContent: 'To be continued…', style: 'font-size:28px' }), p('액트 2 클리어\n이야기는 몇 달 뒤, 벨킨의 사무실에서 이어집니다.'), row(btn('액트 3 시작', () => { lock(0); closeSheet(); $('fade').style.zIndex = ''; X.toAct3(); }), btn('결말 목록', album, true)), el('small', { textContent: '원작 ⓒ Nandy' }));
   }
 
   /* ── 장면 ── */

@@ -261,3 +261,31 @@ export function draw(w, h, fn, { glow, ...o } = {}) {
   m.redraw = f => { g.clearRect(0, 0, w, h); f(g, w, h); t.needsUpdate = true; };
   return m;
 }
+
+export function marble(a, b) {
+  const [c, g] = canvas(1024);
+  for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
+    g.save(); g.beginPath(); g.rect(x * 512, y * 512, 512, 512); g.clip(); g.fillStyle = (x + y) % 2 ? a : b; g.fillRect(x * 512, y * 512, 512, 512);
+    for (let i = 0; i < 16; i++) { g.strokeStyle = `rgba(${rnd() < .7 ? '110,98,84' : '255,255,255'},${R(.05, .22)})`; g.lineWidth = R(1, 7); let px = x * 512 + R(-60, 560), py = y * 512 - 20; g.beginPath(); g.moveTo(px, py); while (py < y * 512 + 540) { px += R(-46, 60); py += R(30, 90); g.lineTo(px, py); } g.stroke(); }
+    g.restore(); g.strokeStyle = 'rgba(70,60,50,.45)'; g.lineWidth = 3; g.strokeRect(x * 512, y * 512, 512, 512);
+  }
+  return mat(c, { roughness: .28 });
+}
+/* 책등이 빽빽한 책장 한 칸 */
+export function spines() {
+  const [c, g] = canvas(1024, 256), P = ['#7a2b2b', '#2c4a63', '#35593f', '#b08a45', '#5a3a63', '#8c5a34', '#d8ccb0', '#39404f', '#9c4a3c', '#48706e'];
+  g.fillStyle = '#1c120b'; g.fillRect(0, 0, 1024, 256); let x = 4;
+  while (x < 1010) {
+    const w = R(20, 46), h = R(165, 236); g.fillStyle = P[Math.floor(R(0, P.length))]; g.fillRect(x, 256 - h, w - 2, h);
+    const q = g.createLinearGradient(x, 0, x + w, 0); q.addColorStop(0, 'rgba(0,0,0,.35)'); q.addColorStop(.35, 'rgba(255,255,255,.14)'); q.addColorStop(1, 'rgba(0,0,0,.4)'); g.fillStyle = q; g.fillRect(x, 256 - h, w - 2, h);
+    g.fillStyle = 'rgba(240,220,170,.65)'; g.fillRect(x + 3, 256 - h + 16, w - 8, 3); g.fillRect(x + 3, 232, w - 8, 3); g.fillRect(x + w / 2 - 3, 256 - h + 34, 5, R(40, 90)); x += w;
+  }
+  return mat(c, { roughness: .8 });
+}
+
+/* 새로 칠한 전시관 벽: 얼룩 없이 아주 옅은 결만 */
+export function clean(col) {
+  const [c, g] = canvas(256); g.fillStyle = col; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 5000; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(60,45,30,.035)'; g.fillRect(R(0, 256), R(0, 256), 2, 2); }
+  return mat(c, { roughness: .9 });
+}

@@ -458,7 +458,7 @@ export function buildWorld(scene) {
 { const g = group(1.55, 3, -5.15, Math.PI / 2, scene), m = makeMelsa(); g.add(m.mesh); g.userData.pose = m.pose; g.visible = false; dyn.ghost = g; }
 
   /* ── 정적 메시 병합 ── */
-  for (const root of [G.out, G.in, G.sec]) {
+  function bake(root) {
     root.updateMatrixWorld(true); const bins = new Map(), kill = [];
     const walk = o => { if (o.userData.keep || o.userData.act) return; if (o.isMesh) {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
@@ -468,7 +468,9 @@ export function buildWorld(scene) {
     walk(root); kill.forEach(o => o.parent.remove(o));
     for (const { m, c, g } of bins.values()) { const me = new THREE.Mesh(mergeGeometries(g), m); me.castShadow = c; me.receiveShadow = true; root.add(me); }
   }
-  return { G, M, acts, doors, lamps, dyn, colliders };
+  bake(G.out); bake(G.in); bake(G.sec);
+  const kit = { G, M, acts, doors, lamps, dyn, colliders, scene, bake, box, soft, cyl, ball, plane, group, slab, wall, door, act, block, lamp, bulb, ceilingLamp, frame, table, chair, keypad, label, add, ghostMat, set cur(g) { cur = g; }, get cur() { return cur; } };
+  return { G, M, acts, doors, lamps, dyn, colliders, kit };
 }
 
 /* 월드와 인벤토리 썸네일이 함께 쓰는 아이템 모형 */
@@ -492,6 +494,11 @@ export function itemMesh(id, M) {
   if (id === 'id1' || id === 'id2') { const nm = id === 'id1' ? '멜사 도지' : '아가페 리사', m = T.draw(430, 270, (k, w, h) => { k.fillStyle = '#c9d3cc'; k.fillRect(0, 0, w, h); k.fillStyle = '#26332c'; k.font = '700 30px sans-serif'; k.fillText('주민등록증', 26, 48); k.font = '700 38px serif'; k.fillText(nm, 26, 122); k.font = '24px sans-serif'; k.fillText('861130-2992299', 26, 172); k.fillStyle = '#8d9891'; k.fillRect(290, 66, 110, 142); k.fillStyle = '#17191a'; k.beginPath(); k.ellipse(345, 122, 30, 36, 0, 0, 7); k.fill(); k.fillRect(315, 122, 60, 70); }); b(.086, .002, .054, M.paper, 0, .001, 0); flat(.086, .054, m, .0025); }
   if (id === 'postit') { const m = T.draw(300, 300, (k, w, h) => { k.fillStyle = '#ecd35c'; k.fillRect(0, 0, w, h); k.fillStyle = '#2c2710'; k.font = '700 32px monospace'; ['1. 321456987', '2. 412369', '3. 3214789654', '4. 147896321'].forEach((t, i) => k.fillText(t, 18, 70 + i * 58)); }); flat(.09, .09, m, .003); }
   if (id === 'horse' || id === 'truth') { const m = T.draw(300, 380, (k, w, h) => { k.fillStyle = '#e6dcc0'; k.fillRect(0, 0, w, h); k.fillStyle = '#241a10'; if (id === 'horse') { k.font = '700 27px serif'; k.fillText('오늘의 경마 결과', 44, 48); k.fillStyle = 'rgba(36,26,16,.62)'; for (let i = 0; i < 12; i++) k.fillRect(26, 80 + i * 23, 245 - (i % 3) * 38, 5); } else { k.font = '700 30px serif'; k.fillText('진실의 끝에만', 58, 170); k.fillText('. 을 붙인다.', 80, 216); } }); flat(.15, .19, m, .003); }
+  if (id === 'mail') { b(.22, .004, .14, col('#e9e2d0', .9), 0, .002, 0); flat(.22, .14, T.draw(440, 280, (k, w, h) => { k.fillStyle = '#efe8d6'; k.fillRect(0, 0, w, h); k.strokeStyle = 'rgba(60,45,30,.35)'; k.lineWidth = 3; k.beginPath(); k.moveTo(0, 0); k.lineTo(w / 2, h * .55); k.lineTo(w, 0); k.stroke(); k.fillStyle = '#b3362e'; k.fillRect(w - 92, 22, 66, 78); k.fillStyle = '#2b2620'; k.font = '700 28px serif'; k.fillText('To. 렉스터 벨킨', 40, 214); k.font = '22px serif'; k.fillText('56 3rd Ave, Seattle', 40, 246); }), .0045); }
+  if (id === 'invite') { b(.13, .004, .19, col('#f4ecd8', .8), 0, .002, 0); flat(.13, .19, T.draw(300, 440, (k, w, h) => { k.fillStyle = '#f6efdd'; k.fillRect(0, 0, w, h); k.strokeStyle = '#b08a3e'; k.lineWidth = 5; k.strokeRect(14, 14, w - 28, h - 28); k.fillStyle = '#3a2a1a'; k.textAlign = 'center'; k.font = '700 40px serif'; k.fillText('초대장', w / 2 - 24, 90); k.fillStyle = 'rgba(58,42,26,.5)'; for (let i = 0; i < 8; i++) k.fillRect(48, 140 + i * 30, 150 - i % 3 * 24, 6); ['#c80051', '#ffc000', '#00b0f0', '#7030a0', '#92d050', '#b85c00', '#b686da'].forEach((c, i) => { k.fillStyle = c; k.fillRect(w - 78, 60 + i * 46, 34, 34); }); }), .0045); }
+  if (id === 'pamph') { for (const s of [-1, 1]) { const p = b(.1, .003, .2, col(s < 0 ? '#7d1f2b' : '#f2ead8', .5), s * .05, .012, 0); p.rotation.z = s * .22; } const f = flat(.1, .2, T.draw(200, 400, (k, w, h) => { k.fillStyle = '#7d1f2b'; k.fillRect(0, 0, w, h); k.fillStyle = '#f0d9a0'; k.textAlign = 'center'; k.font = '700 34px serif'; k.fillText('아가사', w / 2, 120); k.fillText('페리 展', w / 2, 166); k.fillRect(40, 200, w - 80, 4); }), .0142); f.position.x = -.05; f.rotation.y = -.22; }
+  if (id === 'fold') { for (let i = 0; i < 8; i++) { const p = b(.026, .002, .15, col(i % 2 ? '#c80051' : '#2f55c8', .8), -.077 + i * .022, .012, 0); p.rotation.z = i % 2 ? .75 : -.75; } }
+  if (id === 'awl') { const h = c(.016, .085, col('#a2622e', .5), 0, .016, .05); h.rotation.x = Math.PI / 2; const k = c(.0035, .1, M.metal, 0, .016, -.04); k.rotation.x = Math.PI / 2; const t = new THREE.Mesh(new THREE.ConeGeometry(.0035, .03, 10), M.metal); t.rotation.x = -Math.PI / 2; t.position.set(0, .016, -.105); g.add(t); c(.012, .012, M.brass, 0, .016, .005).rotation.x = Math.PI / 2; }
   if (id === 'gbook' || id === 'bbook') { const k = id === 'gbook' ? '#1f4a2f' : '#1d3557', cm = col(k); b(.2, .035, .28, M.paper, 0, .02, 0); b(.21, .006, .29, cm, 0, .003, 0); b(.21, .006, .29, cm, 0, .04, 0); b(.008, .04, .29, cm, -.105, .021, 0); flat(.21, .29, T.draw(300, 420, (q, w, h) => { q.fillStyle = k; q.fillRect(0, 0, w, h); q.strokeStyle = '#c9a75a'; q.lineWidth = 5; q.strokeRect(20, 20, w - 40, h - 40); q.fillStyle = '#e3c67e'; q.textAlign = 'center'; q.font = '700 40px serif'; (id === 'gbook' ? ['치명독의', '종류'] : ['연쇄', '살인마들']).forEach((t, i) => q.fillText(t, w / 2, 150 + i * 52)); }), .0445); }
   return g;
 }
