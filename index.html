@@ -84,6 +84,9 @@
   .ig-block ol b{color:#e3cf95}
   .ig-ico{font-size:13px}
   .ig-note{font-size:12px;color:var(--ink-dim);line-height:1.6;text-align:center;margin-top:2px}
+  .play3d{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border:1px solid currentColor;border-radius:4px;color:var(--ink);font-size:15px;text-decoration:none;opacity:.85}
+  .play3d:hover,.play3d:focus-visible{opacity:1}
+  .play3d svg{width:17px;height:17px}
   .menu{display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;animation:rise .9s .55s forwards;transform:translateY(18px)}
   .start-btn{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));
     border:1px solid var(--line);border-radius:4px;color:var(--ink);
@@ -815,6 +818,14 @@
     .topbar .title{font-size:16px}
     .topbar .step{font-size:10px}
   }
+  @media (max-height:700px){
+    #start{justify-content:flex-start;overflow-y:auto;gap:14px;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:16px}
+    #start>*{flex-shrink:0;margin-top:0;margin-bottom:0}
+    #start h1{font-size:34px}
+    #start .menu{gap:10px}
+    #start .start-btn{padding-top:13px;padding-bottom:13px}
+    #start .credit{position:static;padding-left:44px;padding-right:44px}
+  }
 </style>
 </head>
 <body>
@@ -830,6 +841,7 @@
       <span id="startLabel">이야기 시작</span>
     </button>
     <div class="resume-info" id="resumeInfo" style="display:none"></div>
+    <a class="play3d" href="3d/"><i data-lucide="box"></i>3D로 플레이하기</a>
     <button class="restart-link" id="restartLink" onclick="Game.beginNew()" style="display:none">처음부터 다시 시작</button>
   </div>
   <div class="chapters" id="chapters"></div>
@@ -3147,7 +3159,7 @@ renderIcons();
   if(window.lucide) renderIcons(); else window.addEventListener('load', renderIcons);
 })();
 // 빌드 버전 표시 (폰 화면 하단에 노출 → 최신 반영 여부 즉시 확인용)
-var APP_VERSION='v109';
+var APP_VERSION='v110';
 try{ var _vt=document.getElementById('verTag'); if(_vt) _vt.textContent=APP_VERSION; }catch(e){}
 // PWA: 서비스 워커 등록 (앱처럼 설치·오프라인 플레이) + 새 버전 자동 갱신
 if('serviceWorker' in navigator){
