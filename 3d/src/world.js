@@ -63,7 +63,7 @@ export function buildWorld(scene) {
     const seg = (s, e, y0, y1) => {
       const L = e - s, H = y1 - y0; if (L < .001 || H < .001) return;
       const geo = axis === 'x' ? new THREE.BoxGeometry(L, H, t) : new THREE.BoxGeometry(t, H, L);
-      const mats = axis === 'x' ? [M.trim, M.trim, M.trim, M.trim, pos, neg] : [pos, neg, M.trim, M.trim, M.trim, M.trim];
+      const mats = axis === 'x' ? [fr, fr, fr, fr, pos, neg] : [pos, neg, fr, fr, fr, fr];
       const p = geo.attributes.position, uv = geo.attributes.uv, mid = (s + e) / 2, my = (y0 + y1) / 2;
       for (let i = 0; i < 24; i++) {
         const m = mats[Math.floor(i / 4)], along = (axis === 'x' ? p.getX(i) : p.getZ(i)) + mid, yy = p.getY(i) + my;
