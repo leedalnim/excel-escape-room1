@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as T from './tex.js';
-import { makeMelsa } from './melsa.js';
+import { EXTRA } from './items45.js';
+import { person } from './people.js';
 
 const { rnd } = T;
 export const TV = ['■□■□□□□□□□□□■□■', '■□■■■□□■■■■□■□■', '■□■□□□□□□□□□■□■', '■□■□■■■■□■■□■□■', '■□■□□□□□□□□□■□■'];
@@ -58,7 +59,7 @@ export function buildWorld(scene) {
   const slab = (x1, x2, z1, z2, top, th, m) => box(x2 - x1, th, z2 - z1, m, (x1 + x2) / 2, top - th / 2, (z1 + z2) / 2);
 
   /* axis 'x' = x방향으로 뻗은 벽(z 고정), 'z' = z방향으로 뻗은 벽(x 고정). neg/pos = 음/양 방향 면의 재질 */
-  function wall(axis, at, a, b, neg, pos, { y = 0, h = 2.7, t = .14, holes = [] } = {}) {
+  function wall(axis, at, a, b, neg, pos, { y = 0, h = 2.7, t = .14, holes = [], fr = M.trim } = {}) {
     const seg = (s, e, y0, y1) => {
       const L = e - s, H = y1 - y0; if (L < .001 || H < .001) return;
       const geo = axis === 'x' ? new THREE.BoxGeometry(L, H, t) : new THREE.BoxGeometry(t, H, L);
@@ -71,11 +72,11 @@ export function buildWorld(scene) {
       add(new THREE.Mesh(geo, mats), axis === 'x' ? mid : at, my, axis === 'x' ? at : mid);
     };
     let s = a;
-    for (const o of [...holes].sort((p, q) => p[0] - q[0])) { seg(s, o[0], y, y + h); seg(o[0], o[1], y + o[2], y + h); s = o[1]; }
+    for (const o of [...holes].sort((p, q) => p[0] - q[0])) { seg(s, o[0], y, y + h); seg(o[0] - .003, o[1] + .003, y + o[2], y + h); s = o[1]; }
     seg(s, b, y, y + h);
     for (const o of holes) for (const side of [-1, 1]) { // 문틀
       const w = .09, k = at + side * (t / 2 + .012), H = o[2];
-      const f = (len, hh, c, yy) => axis === 'x' ? box(len, hh, .03, M.trim, c, y + yy, k) : box(.03, hh, len, M.trim, k, y + yy, c);
+      const f = (len, hh, c, yy) => axis === 'x' ? box(len, hh, .03, fr, c, y + yy, k) : box(.03, hh, len, fr, k, y + yy, c);
       f(w, H + w, o[0] - w / 2, (H + w) / 2); f(w, H + w, o[1] + w / 2, (H + w) / 2); f(o[1] - o[0], w, (o[0] + o[1]) / 2, H + w / 2);
     }
   }
@@ -455,7 +456,7 @@ export function buildWorld(scene) {
   { const c = add(new THREE.Mesh(new THREE.PlaneGeometry(.62, .5, 24, 16), new THREE.MeshBasicMaterial({ map: clothTex, side: 2, fog: false, toneMapped: false })), 0, 0, 0, scene), p = c.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 22 + p.getY(i) * 9) * .012); c.castShadow = c.receiveShadow = false; c.visible = false; dyn.cloth = c; }
 
   /* 마지막 장면의 그림자 */
-{ const g = group(1.55, 3, -5.15, Math.PI / 2, scene), m = makeMelsa(); g.add(m.mesh); g.userData.pose = m.pose; g.visible = false; dyn.ghost = g; }
+{ const g = group(1.55, 3, -5.15, Math.PI / 2, scene), m = person('melsa'); m.frustumCulled = false; g.add(m); g.userData.pose = (t, k) => { m.rotation.z = Math.sin(t) * .035 * k; m.position.y = Math.abs(Math.sin(t)) * .018 * k; }; g.visible = false; dyn.ghost = g; }
 
   /* ── 정적 메시 병합 ── */
   function bake(root) {
@@ -469,7 +470,7 @@ export function buildWorld(scene) {
     for (const { m, c, g } of bins.values()) { const me = new THREE.Mesh(mergeGeometries(g), m); me.castShadow = c; me.receiveShadow = true; root.add(me); }
   }
   bake(G.out); bake(G.in); bake(G.sec);
-  const kit = { G, M, acts, doors, lamps, dyn, colliders, scene, bake, box, soft, cyl, ball, plane, group, slab, wall, door, act, block, lamp, bulb, ceilingLamp, frame, table, chair, keypad, label, add, ghostMat, set cur(g) { cur = g; }, get cur() { return cur; } };
+  const kit = { G, M, acts, doors, lamps, dyn, colliders, scene, bake, box, soft, cyl, ball, plane, group, slab, wall, door, act, block, lamp, bulb, ceilingLamp, frame, table, chair, keypad, label, add, ghostMat, item: id => itemMesh(id, M), set cur(g) { cur = g; }, get cur() { return cur; } };
   return { G, M, acts, doors, lamps, dyn, colliders, kit };
 }
 
@@ -500,5 +501,6 @@ export function itemMesh(id, M) {
   if (id === 'fold') { for (let i = 0; i < 8; i++) { const p = b(.026, .002, .15, col(i % 2 ? '#c80051' : '#2f55c8', .8), -.077 + i * .022, .012, 0); p.rotation.z = i % 2 ? .75 : -.75; } }
   if (id === 'awl') { const h = c(.016, .085, col('#a2622e', .5), 0, .016, .05); h.rotation.x = Math.PI / 2; const k = c(.0035, .1, M.metal, 0, .016, -.04); k.rotation.x = Math.PI / 2; const t = new THREE.Mesh(new THREE.ConeGeometry(.0035, .03, 10), M.metal); t.rotation.x = -Math.PI / 2; t.position.set(0, .016, -.105); g.add(t); c(.012, .012, M.brass, 0, .016, .005).rotation.x = Math.PI / 2; }
   if (id === 'gbook' || id === 'bbook') { const k = id === 'gbook' ? '#1f4a2f' : '#1d3557', cm = col(k); b(.2, .035, .28, M.paper, 0, .02, 0); b(.21, .006, .29, cm, 0, .003, 0); b(.21, .006, .29, cm, 0, .04, 0); b(.008, .04, .29, cm, -.105, .021, 0); flat(.21, .29, T.draw(300, 420, (q, w, h) => { q.fillStyle = k; q.fillRect(0, 0, w, h); q.strokeStyle = '#c9a75a'; q.lineWidth = 5; q.strokeRect(20, 20, w - 40, h - 40); q.fillStyle = '#e3c67e'; q.textAlign = 'center'; q.font = '700 40px serif'; (id === 'gbook' ? ['치명독의', '종류'] : ['연쇄', '살인마들']).forEach((t, i) => q.fillText(t, w / 2, 150 + i * 52)); }), .0445); }
+  if (EXTRA[id]) EXTRA[id](g, M);
   return g;
 }

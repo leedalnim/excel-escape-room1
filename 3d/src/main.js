@@ -4,13 +4,19 @@ import { buildWorld, itemMesh, glyphs, TV } from './world.js';
 import { ITEMS, BOOK, guide as guide1, guide2 } from './story.js';
 import { makeAct2 } from './act2.js';
 import { makeAct3 } from './act3.js';
+import { makeAct4 } from './act4.js';
+import { makeAct5 } from './act5.js';
+import { EXTRA } from './items45.js';
+import { ITEMS45 } from './story45.js';
 import * as A from './audio.js';
 const { sfx } = A;
 
+Object.assign(ITEMS, ITEMS45);
 const $ = id => document.getElementById(id), EYE = 1.6, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const KEY = 'secret3d_act1', META = 'secret3d_meta';
-const guide = () => S.act === 3 ? act3.guide() : S.act === 2 ? guide2(S, has) : guide1(S.f, has);
-let act2, act3;
+const mod = () => ({ 3: act3, 4: act4, 5: act5 })[S.act];
+const guide = () => S.act > 2 ? mod().guide() : S.act === 2 ? guide2(S, has) : guide1(S.f, has);
+let act2, act3, act4, act5;
 const canvas = $('c');
 let renderer, scene, cam, W, S, fresh;
 
@@ -23,12 +29,17 @@ const AREAS = {
   3: [[10.2, 12.8, -16.8, -14.2], [12.6, 13.4, -15.65, -15.25, 'red'], [13.2, 17.3, -17.8, -13.7]],
   4: [[-2.8, 2.8, -4.4, -.25]],
   5: [[-3.4, 3.4, -5.8, -.25]],
+  7: [[-4.2, -1.3, -3.35, -.3], [-3.0, -2.5, -.4, .4, 'r102'], [-7.7, 7.7, .25, 2.15], [-7.7, -4.8, -3.35, -.3], [-6.5, -6, -.4, .4, 'r101'], [-.7, 2.2, -3.35, -.3], [.5, 1, -.4, .4, 'r103'], [2.8, 5.9, -3.35, -.3], [4, 4.5, -.4, .4, 'elec'], [7.6, 8.4, .8, 1.6, 'lobby'], [8.3, 13, -1.3, 3.9]],
+  8: [[-6.7, 6.7, .25, 2.15], [-6.7, -3.3, -3.35, -.3], [-5.4, -4.9, -.4, .4, 'doc'], [-2.7, .2, -3.35, -.3], [-1.4, -.9, -.4, .4, 'nap'], [.8, 6.7, -6.7, -.3], [3.4, 4.1, -.4, .4, 'hall4']],
+  10: [[-7.6, 7.6, 1.2, 7], [-9.4, -7.4, -5.4, 4], [7.4, 9.4, -5.4, 4]], 11: [[-1.7, 1.7, -1.7, 1.7]], 12: [[-1.7, 1.7, -1.7, 1.7]], 15: [[-2.8, 2.8, -4.4, -.25]],
+  13: [[-2.7, 2.7, -4.8, -.3], [-.4, .4, -5.3, -4.6, 'labA'], [-2.7, 2.7, -9.8, -5.2], [-.4, .4, -10.3, -9.6, 'secA'], [-2.7, 2.7, -14.6, -10.2]],
+  14: [[-2.7, 2.7, -4.8, -.3], [-.4, .4, -5.3, -4.6, 'labA'], [-2.7, 2.7, -9.8, -5.2], [-.4, .4, -10.3, -9.6, 'secA'], [-2.7, 2.7, -14.6, -10.2]],
   6: [[-2.2, 2.2, .25, 3.2], [-.45, .45, -.4, .4, 'mus'], [-4.4, 4.4, -7.8, -.25], [-4.9, -4.3, -3.4, -2.4], [-10.8, -4.8, -5.8, -.8], [4.3, 4.9, -6.4, -5.4], [4.8, 10.4, -7.8, -3.2], [-.5, .5, -8.4, -7.6, 'raffle'], [-3.8, 3.8, -14.8, -8.2], [2.2, 2.7, -15.4, -14.6, 'back'], [.6, 4.4, -18.8, -15.2]],
 };
 const C = .2, PAD = .2;
 const canWalk = (l, x, z) => !(S.act === 2 && l < 2) && AREAS[l].some(a => x >= a[0] && x <= a[1] && z >= a[2] && z <= a[3] && (!a[4] || S.f[a[4]])) && !W.colliders[l].some(o => x > o[0] - PAD && x < o[1] + PAD && z > o[2] - PAD && z < o[3] + PAD);
 function floorY(l, x, z) {
-  if (l > 3 && l < 9) return 0;
+  if (l > 3 && l !== 9) return 0;
   if (l === 2) return 3; if (l === 3) return 0; if (l === 0) return -3; if (l === 9) return z < 1.3 && Math.abs(x) < 1.5 ? .16 : .02;
   if (x < 0 && x > -1.4 && z < -6) return Math.min(3, (-6 - z) * .75); if (x > 0 && z < -7.4) return Math.max(-3, 7.4 + z); return 0;
 }
@@ -73,7 +84,7 @@ function closeSheet() { $('sheet').hidden = true; A.song(false); const f = onClo
 $('sheet').onclick = e => { if (e.target === $('sheet') && !$('sheet').dataset.lock) closeSheet(); };
 const row = (...b) => el('div', { className: 'row' }, ...b);
 function refresh() {
-  $('goal').textContent = guide()[0];
+  $('goal').textContent = guide()[0]; $('hud').classList.toggle('bright', S.act > 3);
   const bag = $('bag'), old = [...bag.children].map(b => b.dataset.id);
   bag.replaceChildren(...S.inv.map(id => { const b = el('button', { ariaLabel: ITEMS[id][0], onclick: () => showItem(id) }, el('img', { src: thumbs[ITEMS[id][2] || id], alt: '' })); b.setAttribute('aria-label', ITEMS[id][0]); b.dataset.id = id; if (fresh && !old.includes(id)) b.className = 'new'; return b; }));
   bag.scrollLeft = 1e4;
@@ -82,7 +93,7 @@ function give(id, msg) { if (!got(id)) S.got.push(id); if (!has(id)) S.inv.push(
 const drop = (...ids) => { S.inv = S.inv.filter(i => !ids.includes(i)); };
 function glyphSVG() { const c = document.createElement('canvas'); c.width = 460; c.height = 90; glyphs(c.getContext('2d'), 'top', 40, 14, 62, 40, '#2a1d10', 9); return el('img', { src: c.toDataURL(), alt: 'ㄷㅁㄱㄱ', style: 'width:250px;height:auto;margin:0 auto 18px' }); }
 function showItem(id) {
-  if (S.act === 3 && act3.show(id)) return;
+  if (S.act > 2 && mod().show(id)) return;
   sfx.paper(); const [name, desc] = ITEMS[id], b = [btn('닫기', closeSheet, true)];
   if (id === 'letter') return sheet('paper', glyphSVG(), el('p', { textContent: '13 2nd Ave, Seattle' }), row(...b));
   if (id === 'note') return sheet('paper', el('h2', { textContent: name }), el('p', { className: 'left', textContent: desc }), row(...b));
@@ -98,10 +109,10 @@ $('hint').onclick = () => { const [g, h, a] = guide(), ans = el('div', { classNa
 /* 막혔을 때: 지금 있는 방의 안전한 자리로. 진행과 물건은 그대로 */
 const HOME = { out: [9, .2, 6.6, .12], hall: [1, 0, -2, 0], living: [1, -2.6, -2.4, 1.57], kitchen: [1, -2.6, -6, 1.2], bed: [1, 2.4, -3, -1.57], base: [0, 0, -12.4, 0], up: [2, .7, -6.4, 0], small: [2, 2.4, -9.2, -1.57], study: [2, 2.4, -5.4, -1.57], bath: [3, 11.5, -15.5, -1.57], secret: [3, 14.4, -15.4, -1.57], office: [4, .3, -1.2, 0], shop: [5, 0, -1.6, 0], gate: [6, 0, 2.2, 0], lobby: [6, 0, -1.4, 0], h1: [6, -6.4, -3.2, 1.57], h2: [6, 5.6, -4, -1.57], h3: [6, 0, -9.4, 0], back: [6, 2.4, -16.4, 0] };
 function home() {
-  let r = isFinite(S.p.x) && isFinite(S.p.z) && S.p.x !== null && S.p.z !== null ? roomOf() : { 9: 'out', 1: 'hall', 0: 'base', 3: 'bath', 4: 'office', 5: 'shop', 6: S.st > 2 ? 'lobby' : 'gate', 2: S.act === 1 ? 'up' : S.ph === 1 || S.ph === 2 ? 'small' : 'study' }[S.p.l]; if (S.p.l === 1 && (r === 'up' || r === 'base')) r = 'hall'; let h = HOME[r]; if (!canWalk(h[0], h[1], h[2])) h = S.act === 3 ? HOME.lobby : S.act === 2 ? HOME.study : HOME.hall;
+  let r = isFinite(S.p.x) && isFinite(S.p.z) && S.p.x !== null && S.p.z !== null ? roomOf() : { 9: 'out', 1: 'hall', 0: 'base', 3: 'bath', 4: 'office', 5: 'shop', 7: 'cor1', 8: 'cor2', 10: 'yard', 11: 'gA', 12: 'gB', 13: 'wA', 14: 'wB', 15: 'police', 6: S.st > 2 ? 'lobby' : 'gate', 2: S.act === 1 ? 'up' : S.ph === 1 || S.ph === 2 ? 'small' : 'study' }[S.p.l]; if (S.p.l === 1 && (r === 'up' || r === 'base')) r = 'hall'; let h = S.act > 3 ? mod().home(r) : HOME[r]; if (!canWalk(h[0], h[1], h[2])) h = S.act > 3 ? mod().home() : S.act === 3 ? HOME.lobby : S.act === 2 ? HOME.study : HOME.hall;
   closeSheet(); unfocus(); P.path = P.then = P.turn = null; P.bob = 0; ptr = null; F.k = 0; for (const k in keys) keys[k] = 0;
   S.p = { l: h[0], x: h[1], z: h[2] }; S.yaw = h[3]; S.pitch = 0; P.y = floorY(...h) + EYE; cam.position.set(h[1], P.y, h[2]);
-  if (S.act === 3) act3.show3(); else { W.G.in.visible = h[0] !== 9 && h[0] !== 3; W.G.out.visible = h[0] === 9; W.G.sec.visible = h[0] === 3; } markShadows(); refresh(); save(); say('제자리로 돌아왔다.');
+  if (S.act > 2) mod().show3(); else { W.G.in.visible = h[0] !== 9 && h[0] !== 3; W.G.out.visible = h[0] === 9; W.G.sec.visible = h[0] === 3; } markShadows(); refresh(); save(); say('제자리로 돌아왔다.');
 }
 $('snd').onclick = () => { A.mute(!A.muted); const b = $('snd'); b.classList.toggle('muted', A.muted); b.title = A.muted ? '소리 켜기' : '소리 끄기'; b.setAttribute('aria-label', b.title); };
 const fade = v => { $('fade').style.opacity = v; }, wait = ms => new Promise(r => setTimeout(r, ms));
@@ -123,12 +134,12 @@ function bar() {
   if (id === 'fuse' && !has('note')) b.unshift(btn('쪽지 떼기', takeNote));
   if (id === 'fuse' && has('note')) b.unshift(btn('쪽지 보기', () => showItem('note')));
   if (id === 'sign') b.unshift(btn(P.roll ? '바로 보기' : '뒤집어 보기', () => { P.roll = !P.roll; F.k = 0; F.from = { p: cam.position.clone(), q: cam.quaternion.clone() }; bar(); }));
-  if (S.act === 3) act3.bar(id, b);
+  if (S.act > 2) mod().bar(id, b);
   $('bar').replaceChildren(...b);
 }
 
 /* ── 퍼즐 ── */
-function wheel(i, d) { const w = W.dyn.padlock.wheels[i]; w.n += d; sfx.tick(); if (W.dyn.padlock.wheels.map(w => ((w.n % 10) + 10) % 10).join('') === '5827') enter(); }
+function wheel(i, d) { if (P.focus.id !== 'front') return mod().wheel(P.focus.id, i, d); const w = W.dyn.padlock.wheels[i]; w.n += d; sfx.tick(); if (W.dyn.padlock.wheels.map(w => ((w.n % 10) + 10) % 10).join('') === '5827') enter(); }
 async function enter() {
   P.busy = true; S.f.front = 1; await wait(350); sfx.unlock(); W.dyn.padlock.sh.position.y += .025; await wait(600); unfocus(); W.dyn.padlock.g.visible = false; W.G.in.visible = true; markShadows();
   openDoor('front'); await wait(1100); P.path = [{ l: 9, x: 0, z: .8 }, { l: 1, x: 0, z: -.1 }, { l: 1, x: 0, z: -1.3 }]; P.turn = { yaw: 0, pitch: -.02 };
@@ -143,12 +154,12 @@ function fuseTap(i) {
   const a = S.fuse; [a[i], a[lifted]] = [a[lifted], a[i]]; lift(-1); save();
   if (a.join('') === '163542') { P.busy = true; setTimeout(async () => { sfx.power(); S.f.power = 1; W.dyn.fuse.led.emissive.set('#2dff5a'); await wait(900); unfocus(); P.busy = false; A.hum(.035); markShadows(); refresh(); save(); say('덜컹— 하는 소리와 함께\n집에 전기가 들어온 듯하다.'); }, 450); }
 }
-const pads = { kpBed: { code: '12531', f: 'bed', v: '' }, kpStudy: { code: '291', f: 'study', v: '' }, kpCloset: { code: '123', f: 'closet', v: '' }, kpDrawer: { code: '5760', f: 'drawer', v: '' }, kpCup: { code: '3710', f: 'cup', v: '' }, kpExit: { code: '362451', f: 'exit', v: '', trap: '542631' }, kpBack: { code: '1405', f: 'back', v: '' }, kpMus: { code: '2419', f: 'exit3', v: '' } };
+const pads = { kpBed: { code: '12531', f: 'bed', v: '' }, kpStudy: { code: '291', f: 'study', v: '' }, kpCloset: { code: '123', f: 'closet', v: '' }, kpDrawer: { code: '5760', f: 'drawer', v: '' }, kpCup: { code: '3710', f: 'cup', v: '' }, kpExit: { code: '362451', f: 'exit', v: '', trap: '542631' }, kpBack: { code: '1405', f: 'back', v: '' }, kpMus: { code: '2419', f: 'exit3', v: '' }, kp101: { code: '9069', f: 'r101', v: '' }, kp102: { code: '9068', f: 'r102', v: '', trap: '8669' }, kp103: { code: '9067', f: 'r103', v: '' }, kpElec: { code: '1100', f: 'elec', v: '' }, kpCl: { code: '6577', f: 'closet', v: '' }, kpLabA: { code: '794328', f: 'labA', v: '' }, kpLabB: { code: '794328', f: 'labA', v: '' }, kpSecA: { code: '352861', f: 'secA', v: '' }, kpSecB: { code: '352861', f: 'secA', v: '' } };
 function drawPad(id, msg, col = '#9ff0b4') { if (!W.dyn[id]) return; const p = pads[id], m = W.dyn[id].scr; m.emissiveIntensity = S.f.power ? 1 : 0; m.redraw((c, w, h) => { c.fillStyle = '#07110b'; c.fillRect(0, 0, w, h); if (!S.f.power) return; c.fillStyle = col; c.font = '700 ' + Math.min(46, 390 / (p.code.length * 2 - 1)) + 'px monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(msg || (p.v.padEnd(p.code.length, '_').split('').join(' ')), w / 2, h / 2 + 2); }); }
 async function padKey(id, k) {
   const p = pads[id]; if (!S.f.power) return say('전기가 통하지 않아 작동하지 않는다.'); if (S.f[p.f] || p.lock) return; sfx.beep();
   if (k === '⌫') p.v = p.v.slice(0, -1); else if (k !== 'OK' && p.v.length < p.code.length) p.v += k; drawPad(id);
-  if (p.v.length === p.code.length) { if (p.v === p.code) { P.busy = true; drawPad(id, 'OPEN'); sfx.good(); await wait(600); sfx.unlock(); unfocus(); S.f[p.f] = 1; if (W.doors[p.f]) openDoor(p.f); P.busy = false; refresh(); save(); if (S.act === 3) return act3.opened(p.f); if (S.act === 2) return act2.opened(p.f); say(p.f === 'bed' ? '안방에서 따듯한 온기가 느껴진다.' : '서재 안에 책이 잔뜩 진열되어 있다.'); } else if (p.v === p.trap) { p.v = ''; drawPad(id, 'ERROR', '#ff7a66'); act2.trap(); } else { sfx.bad(); drawPad(id, 'ERROR', '#ff7a66'); p.v = ''; p.lock = 1; await wait(700); p.lock = 0; drawPad(id); } }
+  if (p.v.length === p.code.length) { if (p.v === p.code) { P.busy = true; drawPad(id, 'OPEN'); sfx.good(); await wait(600); sfx.unlock(); unfocus(); S.f[p.f] = 1; if (W.doors[p.f]) openDoor(p.f); P.busy = false; refresh(); save(); if (S.act > 2) return mod().opened(p.f); if (S.act === 2) return act2.opened(p.f); say(p.f === 'bed' ? '안방에서 따듯한 온기가 느껴진다.' : '서재 안에 책이 잔뜩 진열되어 있다.'); } else if (p.v === p.trap) { p.v = ''; drawPad(id, 'ERROR', '#ff7a66'); (S.act > 2 ? mod() : act2).trap(); } else { sfx.bad(); drawPad(id, 'ERROR', '#ff7a66'); p.v = ''; p.lock = 1; await wait(700); p.lock = 0; drawPad(id); } }
 }
 function openDoor(id) { const d = W.doors[id]; d.open = true; sfx.creak(); }
 function drawTV(c, w, h) { c.fillStyle = '#05070a'; c.fillRect(0, 0, w, h); const s = Math.min(w / 16.4, h / 5.8), ox = (w - s * 15) / 2, oy = (h - s * 5) / 2; TV.forEach((r, y) => [...r].forEach((ch, x) => { c.fillStyle = ch === '□' ? '#eaf3ff' : '#131a24'; c.fillRect(ox + x * s + 1.5, oy + y * s + 1.5, s - 3, s - 3); })); }
@@ -174,12 +185,12 @@ const DO = {
   calc: () => got('aaa') ? say('건전지를 빼낸 계산기다.') : give('aaa', '계산기 안에서 AAA 건전지 1개를 획득했다.'), closet: () => { sfx.creak(); say('장롱 안에는 아무것도 없다.'); },
   book_green: () => say('"치명독의 종류"\n- 멜사 도지 지음 -'), book_blue: () => say('"전 세기의 연쇄살인마들"\n- 렉스터 벨킨 지음 -'), book_red: () => page(0),
 };
-const GONE = { bedDoor: 'bed', kpBed: 'bed', baseDoor: 'base', smallDoor: 'small', studyDoor: 'study', kpStudy: 'study', front: 'front', kpCloset: 'closet', kpDrawer: 'drawer', kpCup: 'cup', kpExit: 'exit', exitDoor: 'exit', red: 'red', smallIn: 'small', studyIn: 'study', kpBack: 'back', backDoor: 'back', kpMus: 'exit3' };
+const GONE = { bedDoor: 'bed', kpBed: 'bed', baseDoor: 'base', smallDoor: 'small', studyDoor: 'study', kpStudy: 'study', front: 'front', kpCloset: 'closet', kpDrawer: 'drawer', kpCup: 'cup', kpExit: 'exit', exitDoor: 'exit', red: 'red', smallIn: 'small', studyIn: 'study', kpBack: 'back', backDoor: 'back', kpMus: 'exit3', door101: 'r101', kp101: 'r101', door102: 'r102', kp102: 'r102', door103: 'r103', kp103: 'r103', doorE: 'elec', kpElec: 'elec', docDoor: 'doc', napDoor: 'nap', hallDoor: 'hall4', lock4: 'hall4', kpCl: 'closet', lobby4: 'lobby', labDA: 'labA', labDB: 'labA', kpLabA: 'labA', kpLabB: 'labA', secDA: 'secA', secDB: 'secA', kpSecA: 'secA', kpSecB: 'secA' };
 const lightless = ['remote', 'news', 'pot', 'fridge', 'clock', 'tv'];
 const live = a => (a.n || [1]).includes(S.act || 1) && (!a.need || S.f[a.need]) && a.layer === S.p.l && !(GONE[a.id] && S.f[GONE[a.id]]) && a.obj.visible;
 const spent = a => ({ clock: 'aa1', wallLamp: 'aa2', calc: 'aaa' })[a.id] && got(({ clock: 'aa1', wallLamp: 'aa2', calc: 'aaa' })[a.id]);
 const hide = id => { W.acts.find(a => a.id === id).obj.visible = false; markShadows(); };
-function use(a) { if (S.act === 3) return act3.DO[a.id](a); if (!S.f.power && lightless.includes(a.id)) return say(DARK); (S.act === 2 ? act2.DO : DO)[a.id](a); }
+function use(a) { if (S.act > 2) return mod().DO[a.id](a); if (!S.f.power && lightless.includes(a.id)) return say(DARK); (S.act === 2 ? act2.DO : DO)[a.id](a); }
 function page(i) {
   sfx.paper(); const [h, t] = BOOK[i], last = i === BOOK.length - 1; $('sheet').dataset.lock = '1';
   const k = [el('p', { textContent: t, style: last ? 'font-size:42px;font-weight:800;padding:60px 0' : '' })]; if (h) k.unshift(el('h2', { textContent: h, style: 'font-size:34px' }));
@@ -207,16 +218,16 @@ function pick(x, y) {
 function seen(a) { const d = a.pos.clone().sub(cam.position), L = d.length(); ray.set(cam.position, d.normalize()); ray.far = L; const h = ray.intersectObjects(Object.values(W.G).filter(g => g.visible), true)[0]; ray.far = Infinity; return !h || h.distance > L - .3 || owner(h.object) === a; }
 function tap(x, y) {
   if (P.busy) return;
-  if (P.focus) { const h = cast(x, y); if (!h) return; const o = h.object, id = P.focus.id; if (id === 'breaker') return act3.flip(up(o, 'brk'));
+  if (P.focus) { const h = cast(x, y); if (!h) return; const o = h.object, id = P.focus.id; if (S.act > 2 && mod().touch?.(id, o, up)) return; if (id === 'breaker') return act3.flip(up(o, 'brk'));
     if (id === 'front') { const w = up(o, 'wheel'); if (w !== undefined) wheel(w, 1); }
     else if (id === 'fuse') { const f = up(o, 'fuse'); if (f !== undefined) fuseTap(f); else if (!has('note') && h.point.distanceTo(W.dyn.fuse.note.getWorldPosition(V(0, 0, 0))) < .2) takeNote(); }
-    else if (pads[id]) { const k = up(o, 'key'); if (k) { o.position.z = .032; setTimeout(() => o.position.z = .036, 90); padKey(id, k); } } return; }
+    else if (pads[id]) { const k = up(o, 'key'); if (k) { const z = o.userData.z0 ??= o.position.z; o.position.z = z - .004; setTimeout(() => o.position.z = z, 90); padKey(id, k); } } return; }
   const { h, a } = pick(x, y);
   if (a) { const [sx, sz] = a.stand, go = () => { const d = a.pos.clone().sub(cam.position); P.turn = { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; use(a); }; if (Math.hypot(S.p.x - sx, S.p.z - sz) < .9) return go(); return walk({ l: a.layer, x: sx, z: sz }, go); }
   if (!h) return; const p = h.point; let l = S.p.l; if (l < 3) l = p.y > 2.6 ? 2 : p.y < -2.6 ? 0 : 1; walk({ l, x: p.x, z: p.z });
 }
 function walk(to, then) { const p = findPath(S.p, to); if (!p) return say(S.act === 2 && to.l < 2 ? '1층에서 누군가 나를 찾고 있다.\n내려가기엔 너무 위험하다.' : '저쪽으로는 갈 수 없다.', S.act === 2 ? 2600 : 1500); P.path = p.slice(1); if (!P.path.length) P.path = [p[0]]; P.then = then; P.turn = null; }
-let ptr = null; canvas.addEventListener('pointerdown', e => { if (!playing || ptr) return; canvas.setPointerCapture(e.pointerId); ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0 }; if (P.focus?.id === 'front') { const h = cast(e.clientX, e.clientY); ptr.wheel = h && up(h.object, 'wheel'); } });
+let ptr = null; canvas.addEventListener('pointerdown', e => { if (!playing || ptr) return; canvas.setPointerCapture(e.pointerId); ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0 }; if (P.focus && (P.focus.id === 'front' || mod()?.dialIds?.includes(P.focus.id))) { const h = cast(e.clientX, e.clientY); ptr.wheel = h && up(h.object, 'wheel'); } });
 canvas.addEventListener('pointermove', e => {
   if (!playing) return; if (!ptr) { if (e.pointerType === 'mouse') hover(e.clientX, e.clientY); return; } if (e.pointerId !== ptr.id) return; const dx = e.clientX - ptr.lx, dy = e.clientY - ptr.ly; ptr.moved = Math.max(ptr.moved, Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y));
   if (ptr.wheel !== undefined && P.focus && !P.busy) { if (Math.abs(dy) > 24) { wheel(ptr.wheel, dy < 0 ? 1 : -1); ptr.ly = e.clientY; } return; }
@@ -229,9 +240,9 @@ addEventListener('keydown', e => { keys[e.code] = 1; if (e.code === 'Escape') { 
 /* ── 조명 풀: 그림자 있는 점광원 3개를 현재 방 주변 전등에 배정 ── */
 let mark, pool = [], hemi, dir, torch, markers = [];
 const markShadows = () => pool.forEach(p => p.l.shadow.needsUpdate = true);
-function roomOf() { const { l, x, z } = S.p; if (l === 9 || P.outside) return 'out'; if (l > 3) return act3.room(l, x, z); if (l === 3) return x < 13 ? 'bath' : 'secret'; if (l === 0 || (l === 1 && x > 0 && z < -7.4)) return 'base'; if (l === 2) return x < 1.5 ? 'up' : z < -7.6 ? 'small' : 'study'; if (x > 1.5) return 'bed'; if (x < -1.5) return z < -4.45 ? 'kitchen' : 'living'; return z < -7.6 ? 'up' : 'hall'; }
+function roomOf() { const { l, x, z } = S.p; if (l === 9 || P.outside) return 'out'; if (l > 3) return mod().room(l, x, z); if (l === 3) return x < 13 ? 'bath' : 'secret'; if (l === 0 || (l === 1 && x > 0 && z < -7.4)) return 'base'; if (l === 2) return x < 1.5 ? 'up' : z < -7.6 ? 'small' : 'study'; if (x > 1.5) return 'bed'; if (x < -1.5) return z < -4.45 ? 'kitchen' : 'living'; return z < -7.6 ? 'up' : 'hall'; }
 function wanted(r) {
-  const { x, z } = S.p; if (S.act === 3) return act3.lamps(r, x, z); if (r === 'out') return ['street']; if (!S.f.power) return [];
+  const { x, z } = S.p; if (S.act > 2) return mod().lamps(r, x, z); if (r === 'out') return ['street']; if (!S.f.power) return [];
   if (r === 'hall') return z < -5.6 ? (x < 0 ? ['hall', 'up', 'kitchen'] : ['hall', 'base', 'kitchen']) : ['hall', 'living', S.f.bed && z > -4 ? 'bed' : 'kitchen'];
   return { bath: S.f.red ? ['bath', 'secret'] : ['bath'], secret: ['secret', 'bath'], living: ['living', 'hall', 'kitchen'], kitchen: ['kitchen', 'hall', 'living'], bed: ['bed', 'hall', 'living'], base: ['base', 'hall', 'kitchen'], up: ['up', z > -7.4 && S.f.study ? 'study' : 'small', 'hall'], small: ['small', 'up', 'study'], study: ['study', 'up', 'small'] }[r];
 }
@@ -240,9 +251,9 @@ function lights(dt, now) {
   const r = roomOf(), want = blackout ? [] : wanted(r).filter(burning);
   for (const p of pool) if (p.id && !want.includes(p.id)) { p.k -= dt * 5; if (p.k <= 0) p.id = null; }
   for (const id of want) if (!pool.some(p => p.id === id)) { const p = pool.find(p => !p.id); if (!p) continue; const L = W.lamps[id]; p.id = id; p.k = 0; p.l.position.copy(L.pos); p.l.color.copy(L.color); p.l.distance = L.dist; p.l.shadow.needsUpdate = true; }
-  for (const p of pool) { if (p.id && want.includes(p.id)) p.k = Math.min(1, p.k + dt * 3); const f = p.id === 'base' ? .85 + .15 * Math.sin(now * 31) * Math.sin(now * 7) : 1; if (S.act === 3 && p.id) p.l.color.copy(W.lamps[p.id].color); p.l.intensity = p.id ? W.lamps[p.id].power * Math.max(0, p.k) * f : 0; }
+  for (const p of pool) { if (p.id && want.includes(p.id)) p.k = Math.min(1, p.k + dt * 3); const f = p.id === 'base' ? .85 + .15 * Math.sin(now * 31) * Math.sin(now * 7) : 1; if (S.act > 2 && p.id) p.l.color.copy(W.lamps[p.id].color); p.l.intensity = p.id ? W.lamps[p.id].power * Math.max(0, p.k) * f : 0; }
   for (const id in W.lamps) for (const m of W.lamps[id].bulbs) m.emissiveIntensity += ((burning(id) ? 2.6 : 0) - m.emissiveIntensity) * Math.min(1, dt * 5);
-  if (S.act === 3) { const a = act3.amb(r), k = Math.min(1, dt * 4); hemi.intensity += (a.h - hemi.intensity) * k; hemi.color.lerp(a.c, k); hemi.groundColor.lerp(a.g, k); scene.environmentIntensity += (a.e - scene.environmentIntensity) * k; torch.intensity = dir.intensity = 0; renderer.toneMappingExposure = 1.15; scene.fog.color.lerp(a.f, k); scene.background.copy(scene.fog.color); scene.fog.far = 40; return; }
+  if (S.act > 2) { const a = mod().amb(r), k = Math.min(1, dt * 4); hemi.intensity += (a.h - hemi.intensity) * k; hemi.color.lerp(a.c, k); hemi.groundColor.lerp(a.g, k); scene.environmentIntensity += (a.e - scene.environmentIntensity) * k; torch.intensity = dir.intensity = 0; renderer.toneMappingExposure = 1.15; scene.fog.color.lerp(a.f, k); scene.background.copy(scene.fog.color); scene.fog.far = 40; return; }
   const lit = r !== 'out' && burning(r), out = r === 'out'; flash = Math.max(0, flash - dt * (blackout ? 1.1 : 1.9)); const fl = flash > 0 ? flash * (blackout ? .8 + .2 * Math.sin(now * 47) : .55 + .45 * Math.sin(now * 47)) : 0;
   const t = (o, v, s = 3) => { o.intensity += (v - o.intensity) * Math.min(1, dt * s); }; t(hemi, out ? .75 : blackout ? .3 : lit ? .7 : .75); hemi.intensity = Math.max(hemi.intensity, fl * (out ? 1.6 : blackout ? 3.2 : .5)); if (!fl && hemi.intensity > .7) hemi.intensity = .5;
   t(torch, blackout || lit ? 0 : P.focus ? 34 * (focusPose().p.distanceTo(F.L) / 3.4) ** 1.6 : 34, P.focus ? 9 : 3); dir.intensity = out ? .32 + fl * 4 : blackout ? fl * 7 : 0; W.M.glass.emissiveIntensity = .13 + fl * 2.2; scene.environmentIntensity = out ? .1 : lit ? .2 : .04;
@@ -277,9 +288,9 @@ function frame(ms) {
   for (const id in W.doors) { const d = W.doors[id], g = d.open ? 1 : 0; if (d.k !== g) { d.k = THREE.MathUtils.clamp(d.k + (g ? dt * (d.quick ? 5 : .85) : -dt * (d.fast ? 4 : 1)), 0, 1); const e = d.k * d.k * (3 - 2 * d.k); d.pivot.rotation.y = d.base + d.angle * e; markShadows(); } }
   for (const w of W.dyn.padlock.wheels) { w.r += (w.n * Math.PI / 5 - w.r) * Math.min(1, dt * 14); w.g.rotation.x = -w.r; }
   const fu = W.dyn.fuse.fuses; fu.forEach((f, i) => { const s = S.fuse.indexOf(i + 1), t = fu[s].slot.position, b = f.slot; b.userData.t = t; const sel = lifted === s; f.body.position.z += ((sel ? .075 : .02) - f.body.position.z) * Math.min(1, dt * 12); f.body.position.x += (fu[s].home.x - f.home.x - f.body.position.x) * Math.min(1, dt * 9); f.body.position.y += (fu[s].home.y - f.home.y - f.body.position.y) * Math.min(1, dt * 9); });
-  if (playing && !blackout && S.act !== 3 && now > nextBolt) { nextBolt = now + 11 + Math.random() * 18; thunder(S.p.l === 9 ? 1 : .55); }
+  if (playing && !blackout && S.act < 3 && now > nextBolt) { nextBolt = now + 11 + Math.random() * 18; thunder(S.p.l === 9 ? 1 : .55); }
   if (S.act === 2 && playing) act2.tick(dt, now, Math.min(.5, real));
-  if (S.act === 3 && playing) act3.tick(dt, now);
+  if (S.act > 2 && playing) mod().tick(dt, now);
   drawRain(dt); lights(dt, now);
   for (const m of markers) { const a = m.userData.a, d = a.pos.distanceTo(cam.position), on = playing && !P.focus && !P.busy && live(a) && !spent(a) && d < 4.6 && d > .5; m.material.opacity += ((on ? Math.min(.85, (4.6 - d) * .6) : 0) - m.material.opacity) * Math.min(1, dt * 6); m.visible = m.material.opacity > .02; if (m.visible) { m.position.copy(cam.position).sub(a.pos).normalize().multiplyScalar(.16).add(a.pos); m.scale.setScalar(d * .04 * (1 + Math.sin(now * 3) * .1)); } }
   renderer.render(scene, cam);
@@ -289,7 +300,7 @@ function resize() { cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect 
 /* ── 시작 ── */
 function makeThumbs() {
   const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .01, 5); s.environment = scene.environment; s.environmentIntensity = .9; const k = new THREE.DirectionalLight('#ffe2b8', 1.5); k.position.set(1, 2, 1.5); s.add(k); renderer.setPixelRatio(1); renderer.setSize(256, 256, false);
-  for (const id of ['letter', 'note', 'key', 'remote', 'news', 'aa1', 'aa2', 'aaa', 'mp3', 'photo', 'gloves', 'boots', 'postit', 'wrench', 'id1', 'id2', 'horse', 'truth', 'gbook', 'bbook', 'mail', 'invite', 'pamph', 'fold', 'awl']) { const g = itemMesh(id, W.M), h = new THREE.Group(); h.add(g); s.add(h); if (['aa1', 'aa2', 'aaa'].includes(id)) h.rotation.x = 0; else h.rotation.set(.95, -.35, 0); h.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(h), q = b.getCenter(V(0, 0, 0)), r = b.getSize(V(0, 0, 0)).length() / 2; c.position.set(q.x, q.y, q.z + r / Math.sin(.262)); c.lookAt(q); renderer.render(s, c); thumbs[id] = canvas.toDataURL(); s.remove(h); }
+  for (const id of ['letter', 'note', 'key', 'remote', 'news', 'aa1', 'aa2', 'aaa', 'mp3', 'photo', 'gloves', 'boots', 'postit', 'wrench', 'id1', 'id2', 'horse', 'truth', 'gbook', 'bbook', 'mail', 'invite', 'pamph', 'fold', 'awl', ...Object.keys(EXTRA)]) { const g = itemMesh(id, W.M), h = new THREE.Group(); h.add(g); s.add(h); if (['aa1', 'aa2', 'aaa'].includes(id)) h.rotation.x = 0; else h.rotation.set(.95, -.35, 0); h.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(h), q = b.getCenter(V(0, 0, 0)), r = b.getSize(V(0, 0, 0)).length() / 2; c.position.set(q.x, q.y, q.z + r / Math.sin(.262)); c.lookAt(q); renderer.render(s, c); thumbs[id] = canvas.toDataURL(); s.remove(h); }
 }
 function world() {
   const f = S.f, l = S.p.l, two = S.act === 2;
@@ -307,7 +318,7 @@ function apply() {
   for (const id of ['key', 'remote', 'news', 'mp3']) if (got(id)) hide(id); if (got('note')) W.dyn.fuse.note.visible = false; P.y = floorY(S.p.l, S.p.x, S.p.z) + EYE; for (const id in pads) drawPad(id); refresh();
 }
 function begin(saved) {
-  A.start(); S = saved || blank(); S.act ||= 1; if (S.act === 3) { $('title').hidden = true; playing = true; return act3.resume(); } apply(); $('title').hidden = true; $('hud').hidden = false; playing = true; nextBolt = performance.now() / 1000 + 6; markShadows();
+  A.start(); S = saved || blank(); S.act ||= 1; if (S.act > 2) { $('title').hidden = true; playing = true; return mod().resume(); } apply(); $('title').hidden = true; $('hud').hidden = false; playing = true; nextBolt = performance.now() / 1000 + 6; markShadows();
   if (S.act === 2) return act2.resume();
   if (!saved) { S.inv = ['letter']; S.got = ['letter']; refresh(); sheet('paper', el('p', { textContent: '비가 엄청나게 쏟아지던 날,\n한 통의 편지가 찾아왔다.', style: 'margin-bottom:26px' }), glyphSVG(), el('p', { textContent: '13 2nd Ave, Seattle' }), row(btn('이 주소로 찾아간다', closeSheet, true))); onClose = () => { thunder(1); say(matchMedia('(pointer:coarse)').matches ? '드래그해서 둘러보고\n바닥이나 물건을 누르면 다가갑니다.' : '드래그해서 둘러보고, 클릭하거나 WASD로 움직입니다.', 7000); save(); }; } else say('이어서 시작합니다.');
 }
@@ -323,8 +334,9 @@ async function boot() {
   makeRain(); ratio = Math.min(devicePixelRatio || 1, 1.75); renderer.setPixelRatio(ratio); addEventListener('resize', resize); resize(); renderer.compile(scene, cam); W.G.in.visible = W.G.sec.visible = false; for (const a of W.acts) if (a.item) a.obj.visible = false; for (const id in pads) drawPad(id); P.y = EYE; requestAnimationFrame(frame);
   act2 = makeAct2({ toAct3: () => { act3.reset(); $('hud').hidden = true; act3.start(); }, V, P, W, cam, F, A, sfx, $, el, btn, row, say, sheet, closeSheet, give, drop, has, got, save, refresh, wait, fade, focus, openDoor, hide, markShadows, showItem, setMeta, meta, world, roomOf, glyphSVG, rain, unfocus,
     get S() { return S; }, set S(v) { S = v; }, set flash(v) { flash = v; }, set blackout(v) { blackout = v; }, set nextBolt(v) { nextBolt = v; } });
-  act3 = makeAct3({ V, P, W, cam, scene, renderer, A, sfx, $, el, btn, row, say, sheet, closeSheet, give, drop, has, got, save, refresh, wait, fade, focus, openDoor, hide, markShadows, showItem, setMeta, roomOf, unfocus, pads, drawPad, bar, mark: l => mark(l), set blackout(v) { blackout = v; }, set playing(v) { playing = v; }, get S() { return S; }, set S(v) { S = v; } });
-  const sv = load(), m = $('menu'); $('load').textContent = '한 통의 편지. 낡은 집. 켜지지 않는 불.'; m.append(...(sv?.f?.front || sv?.act > 1 ? [btn('이어하기', () => begin(sv)), btn('처음부터', () => begin(), true)] : [btn('시작하기', () => begin())]), btn('액트 2부터', () => { act2.reset(); begin(S); }, true), btn('액트 3부터', () => { act3.reset(); begin(S); }, true)); m.hidden = false;
-  if (location.hash === '#dev') window.dev = { get S() { return S; }, set S(v) { S = v; }, act3, P, W, cam, toScreen, renderer, V, pads, walk, act2, canWalk, floorY, ray, HOME, roomOf };
+  const X3 = { toAct: n => { const m = { 4: act4, 5: act5 }[n]; m.reset(); $('hud').hidden = true; m.start(); }, ITEMS, thumb: id => thumbs[ITEMS[id][2] || id], canWalk, walk, inSight: v => { const s = toScreen(v); return !!s && v.distanceTo(cam.position) < 12 && s.x > -90 && s.x < innerWidth + 90; }, V, P, W, cam, scene, renderer, A, sfx, $, el, btn, row, say, sheet, closeSheet, give, drop, has, got, save, refresh, wait, fade, focus, openDoor, hide, markShadows, showItem, setMeta, roomOf, unfocus, pads, drawPad, bar, mark: l => mark(l), set blackout(v) { blackout = v; }, set playing(v) { playing = v; }, get S() { return S; }, set S(v) { S = v; } };
+  act3 = makeAct3(X3); act4 = makeAct4(X3); act5 = makeAct5(X3);
+  const sv = load(), m = $('menu'); $('load').textContent = '한 통의 편지. 낡은 집. 켜지지 않는 불.'; m.append(...(sv?.f?.front || sv?.act > 1 ? [btn('이어하기', () => begin(sv)), btn('처음부터', () => begin(), true)] : [btn('시작하기', () => begin())]), el('div', { className: 'acts' }, ...[2, 3, 4, 5].map(n => btn(`액트 ${n}부터`, () => { ({ 2: act2, 3: act3, 4: act4, 5: act5 })[n].reset(); begin(S); }, true)))); m.hidden = false;
+  if (location.hash === '#dev') window.dev = { get S() { return S; }, set S(v) { S = v; }, act3, P, W, cam, toScreen, renderer, act4, act5, V, pads, walk, act2, canWalk, floorY, ray, HOME, roomOf };
 }
 boot();

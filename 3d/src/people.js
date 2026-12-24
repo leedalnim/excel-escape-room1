@@ -1,3 +1,4 @@
+import { doll } from './doll.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -189,7 +190,8 @@ function build(kind) {
   const g = [sculpt(B, .0135), ...hs.map(([p, h]) => sculpt(p, h))]; if (fine.length) g.push(sculpt(fine, .0066)); if (hd) g.push(hd);
   return mergeGeometries(g);
 }
+const FACE = 0, OLD = ['baby', 'cat'];
 export function person(kind) {
-  let g = cache.get(kind); if (!g) cache.set(kind, g = build(kind));
-  const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .78, sheen: .25, sheenRoughness: .6, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; return m;
+  let g = cache.get(kind); if (!g) cache.set(kind, g = OLD.includes(kind) ? build(kind) : doll(kind, FACE));
+  const m = new THREE.Mesh(g, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .64, sheen: .25, sheenRoughness: .6, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; return m;
 }

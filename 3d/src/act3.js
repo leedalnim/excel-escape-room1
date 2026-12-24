@@ -108,7 +108,7 @@ export function makeAct3(X) {
     await read('', p('섬뜩한 기분을 잔뜩 안고, 나는 그곳을 빠져나왔다.\n\n"아가페 리사"의 유년시절을 그린 그림과 닮은\n남자아이의 실제 사진들.\n소설 속의 살인사건을 닮은 실제 피해자들의 사진들.\n모든 게 진짜라는 낙서들.\n\n이 모든 것이 혼란스럽다.'));
     await read('', p('그리고 일주일이 지난 8월.\n비가 엄청나게 쏟아지던 날,\n한 통의 편지가 찾아왔다.\n\nTo Be Continued…')); setMeta({ act: 4 }); clear();
   }
-  function clear() { fade(1); $('hud').hidden = true; $('fade').style.zIndex = 5; lock(1); save(); sheet('', h2('액트 3 클리어'), p('액트 4는 아직 만드는 중이에요.'), row(btn('액트 3 다시 하기', () => { lock(0); closeSheet(); reset(); start(); }), btn('처음 화면', () => location.reload(), true))); }
+  function clear() { fade(1); $('hud').hidden = true; $('fade').style.zIndex = 5; lock(1); save(); sheet('', h2('액트 3 클리어'), p('다음 이야기는 19년 전으로 거슬러 올라갑니다.'), row(btn('액트 4 시작', () => { lock(0); closeSheet(); X.toAct(4); }), btn('액트 3 다시 하기', () => { lock(0); closeSheet(); reset(); start(); }, true)), el('small', { textContent: '여기까지 저장했어요. 나중에 이어서 해도 됩니다.' })); }
 
   /* ── 상호작용 ── */
   const pic = (t, uv) => a => { focus(a); say(f().uv ? uv || '캔버스의 얼굴 위에 UV 잉크로\n웃는 얼굴이 그려져 있다.' : t, 7000); };
